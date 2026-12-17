@@ -2,1057 +2,537 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crabphony | Deep Sea Evolution</title>
-    <style>
-        /* =============================================
-           GLOBAL RESET & BASE
-        ============================================= */
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-        html, body {
-            width: 100vw;
-            height: 100vh;
-            overflow: hidden;
-            background-color: #050a0f;
-            color: white;
-            font-family: 'Courier New', Courier, monospace;
-            padding-top: 32px;
-        }
-
-        /* =============================================
-           LOADING SCREEN
-        ============================================= */
-        #loadingScreen {
-            position: absolute;
-            top: 0; left: 0;
-            width: 100vw; height: 100vh;
-            background: #000;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 200;
-        }
-
-        #loadingCrab {
-            width: 90px;
-            image-rendering: pixelated;
-            margin-bottom: 24px;
-            animation: loadingRainbow 2s linear infinite;
-            filter: drop-shadow(0 0 18px rgba(77,166,255,0.8));
-        }
-
-        @keyframes loadingRainbow {
-            0%   { filter: hue-rotate(0deg)   saturate(3) drop-shadow(0 0 14px rgba(77,166,255,0.9)); }
-            100% { filter: hue-rotate(360deg) saturate(3) drop-shadow(0 0 14px rgba(77,166,255,0.9)); }
-        }
-
-        .loader-bar {
-            width: 260px;
-            height: 10px;
-            border: 2px solid #4da6ff;
-            border-radius: 6px;
-            overflow: hidden;
-            box-shadow: 0 0 12px rgba(77,166,255,0.4);
-        }
-
-        .loader-fill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, #4da6ff, #00ffcc);
-            animation: fillBar 1.6s ease-in-out forwards;
-        }
-
-        @keyframes fillBar { to { width: 100%; } }
-
-        .loader-label {
-            margin-top: 14px;
-            font-size: 11px;
-            letter-spacing: 3px;
-            color: #4da6ff;
-            text-transform: uppercase;
-            opacity: 0.7;
-        }
-
-        /* =============================================
-           MAIN MENU
-        ============================================= */
-        #mainMenu {
-            position: absolute;
-            top: 0; left: 0;
-            width: 100vw; height: 100vh;
-            background-image: url('background.gif');
-            background-size: cover;
-            background-position: center bottom;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-            box-shadow: inset 0 0 200px rgba(0,0,0,0.75);
-        }
-
-        #menuLogo {
-            width: 80%;
-            max-width: 580px;
-            margin-bottom: 44px;
-            filter: drop-shadow(4px 4px 0px #0a141e)
-                    drop-shadow(0 0 30px rgba(77,166,255,0.6));
-            animation: logoPulse 3s ease-in-out infinite;
-        }
-
-        @keyframes logoPulse {
-            0%, 100% { filter: drop-shadow(4px 4px 0px #0a141e) drop-shadow(0 0 20px rgba(77,166,255,0.5)); }
-            50%       { filter: drop-shadow(4px 4px 0px #0a141e) drop-shadow(0 0 45px rgba(77,166,255,0.9)); }
-        }
-
-        .menu-buttons {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            width: 260px;
-        }
-
-        .menu-buttons button {
-            width: 100%;
-            background: rgba(10, 20, 30, 0.88);
-            border: 1px solid #4da6ff;
-            color: #4da6ff;
-            padding: 14px;
-            font-weight: bold;
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 13px;
-            letter-spacing: 1.5px;
-            cursor: pointer;
-            border-radius: 5px;
-            transition: all 0.18s;
-            text-transform: uppercase;
-        }
-
-        .menu-buttons button:hover:not(:disabled) {
-            background: #4da6ff;
-            color: #050a0f;
-            box-shadow: 0 0 20px rgba(77,166,255,0.7);
-            transform: translateY(-1px);
-        }
-
-        .menu-buttons button:disabled {
-            border-color: #1a2a3a;
-            color: #2a4a6a;
-            cursor: not-allowed;
-        }
-
-        .menu-version {
-            margin-top: 28px;
-            font-size: 10px;
-            color: rgba(77,166,255,0.4);
-            letter-spacing: 2px;
-        }
-
-        /* =============================================
-           GAME LAYER  (sidebar + canvas)
-        ============================================= */
-        #gameLayer {
-            width: 100vw;
-            height: calc(100vh - 32px);
-            display: flex;
-            flex-direction: row;
-        }
-
-        /* ---- SIDEBAR ---- */
-        #shop {
-            width: 100%;
-            min-width: 0;
-            background: transparent;
-            border-right: none;
-            padding: 14px 14px 20px;
-            overflow: visible;
-            z-index: 10;
-            display: flex;
-            flex-direction: column;
-            gap: 0;
-        }
-
-        #shop::-webkit-scrollbar { width: 5px; }
-        #shop::-webkit-scrollbar-track { background: #050a0f; }
-        #shop::-webkit-scrollbar-thumb { background: #4da6ff; border-radius: 10px; }
-
-        #sidebarLogo {
-            width: 100%;
-            max-width: 280px;
-            display: block;
-            margin: 0 auto 14px;
-            padding-bottom: 14px;
-            border-bottom: 2px solid rgba(77,166,255,0.4);
-            filter: drop-shadow(0 0 10px rgba(77,166,255,0.3));
-        }
-
-        /* Section headers */
-        .shop-section {
-            margin-top: 18px;
-            border-top: 1px solid rgba(77,166,255,0.25);
-            padding-top: 14px;
-        }
-
-        .shop-section:first-of-type { margin-top: 0; border-top: none; padding-top: 0; }
-
-        .shop-section h2 {
-            font-size: 11px;
-            letter-spacing: 2.5px;
-            text-transform: uppercase;
-            color: #4da6ff;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .shop-section h2.gold  { color: #ffcc00; }
-        .shop-section h2.red   { color: #ff4d4d; }
-        .shop-section h2.teal  { color: #00ffcc; }
-
-        /* Sidebar buttons */
-        #shop button {
-            width: 100%;
-            background: #070f18;
-            border: 1px solid #4da6ff;
-            color: #4da6ff;
-            padding: 11px 10px;
-            font-weight: bold;
-            cursor: pointer;
-            border-radius: 4px;
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 11px;
-            transition: all 0.15s;
-            margin-bottom: 8px;
-            text-align: left;
-            line-height: 1.3;
-        }
-
-        #shop button:hover:not(:disabled) {
-            background: #4da6ff;
-            color: #050a0f;
-            box-shadow: 0 0 12px rgba(77,166,255,0.5);
-        }
-
-        #shop button:disabled {
-            border-color: #111c28;
-            color: #1e3a52;
-            cursor: not-allowed;
-            background: #050a0f;
-        }
-
-        #btnPrestige {
-            border-color: #ffcc00 !important;
-            color: #ffcc00 !important;
-        }
-        #btnPrestige:hover:not(:disabled) {
-            background: #ffcc00 !important;
-            color: #000 !important;
-            box-shadow: 0 0 16px rgba(255,204,0,0.6) !important;
-        }
-
-        #btnHardReset {
-            border-color: #ff4d4d !important;
-            color: #ff4d4d !important;
-        }
-        #btnHardReset:hover:not(:disabled) {
-            background: #ff4d4d !important;
-            color: #fff !important;
-            box-shadow: 0 0 12px rgba(255,77,77,0.5) !important;
-        }
-
-        #harvestSelect {
-            width: 100%;
-            margin-bottom: 8px;
-            padding: 10px;
-            background: #000;
-            color: #4da6ff;
-            border: 1px solid #4da6ff;
-            font-family: 'Courier New', Courier, monospace;
-            font-weight: bold;
-            font-size: 12px;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        .warn-text {
-            color: #ff4d4d;
-            font-size: 10px;
-            margin-bottom: 6px;
-            letter-spacing: 1px;
-        }
-
-        /* ---- CANVAS WRAPPER ---- */
-        #canvasWrapper {
-            flex: 1 1 0;
-            position: relative;
-            min-width: 0;
-            min-height: 0;
-            align-self: stretch;
-            overflow: hidden;
-        }
-
-        /* ---- CANVAS ---- */
-        #gameCanvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-            cursor: crosshair;
-            background-image: url('background.gif');
-            background-size: cover;
-            background-position: center bottom;
-            background-repeat: no-repeat;
-            background-color: #0a3c59;
-        }
-
-        /* ---- HUD OVERLAY ---- */
-        #ui {
-            position: absolute;
-            top: 18px;
-            left: 18px;
-            z-index: 5;
-            pointer-events: none;
-            background: rgba(0, 0, 0, 0.65);
-            padding: 12px 16px;
-            border-radius: 8px;
-            border-left: 4px solid #ffcc00;
-            backdrop-filter: blur(4px);
-            min-width: 200px;
-        }
-
-        #ui p {
-            margin: 3px 0;
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        #ui .hud-label { color: #aaa; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
-        #ui .hud-val   { color: #fff; }
-        #ui .hud-gold  { color: #ffcc00; }
-
-        /* ---- CRAB KEY (now in right panel) ---- */
-        #crabKey {
-            padding: 0 12px 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 1px;
-            border-top: 1px solid rgba(0,255,204,0.18);
-            margin-top: 2px;
-        }
-
-        #crabKeyHeader {
-            font-size: 10px;
-            font-weight: bold;
-            color: #00ffcc;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            padding: 10px 0 7px;
-            display: flex;
-            align-items: center;
-            gap: 7px;
-        }
-
-        .key-item {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            gap: 7px;
-            padding: 3px 5px;
-            border-radius: 4px;
-            background: rgba(0,255,204,0.03);
-            border: 1px solid rgba(0,255,204,0.07);
-            transition: background 0.15s;
-        }
-
-        .key-item:hover {
-            background: rgba(0,255,204,0.08);
-        }
-
-        .key-crab-canvas {
-            flex-shrink: 0;
-        }
-
-        .key-name {
-            font-size: 10px;
-            font-weight: bold;
-            flex: 1;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .key-count {
-            font-size: 10px;
-            color: #fff;
-            background: rgba(255,255,255,0.08);
-            border-radius: 3px;
-            padding: 1px 5px;
-            min-width: 20px;
-            text-align: center;
-            font-weight: bold;
-            flex-shrink: 0;
-        }
-
-        .rarity-val {
-            font-size: 9px;
-            color: #00ffcc88;
-            text-align: right;
-            white-space: nowrap;
-            flex-shrink: 0;
-            min-width: 38px;
-        }
-
-        .lvl-badge {
-            display: inline-block;
-            font-size: 9px;
-            background: rgba(77,166,255,0.12);
-            border: 1px solid rgba(77,166,255,0.35);
-            border-radius: 3px;
-            padding: 1px 5px;
-            margin-left: 3px;
-            color: #4da6ff;
-        }
-        .lvl-badge.maxed { border-color: rgba(0,255,136,0.5); color: #00ff88; }
-
-        #shop button .sub { opacity: 0.65; font-size: 10px; display: block; margin-top: 2px; }
-
-        /* Notifications */
-        .game-notif {
-            display: none;
-            position: fixed;
-            right: 24px;
-            z-index: 400;
-            background: rgba(5,12,20,0.97);
-            border-radius: 10px;
-            padding: 14px 18px;
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 12px;
-            max-width: 290px;
-            pointer-events: none;
-            backdrop-filter: blur(6px);
-        }
-        #achievementNotif { top: 24px; border: 2px solid #ffcc00; color: #ffcc00; box-shadow: 0 0 20px rgba(255,204,0,0.25); }
-        #threatNotif      { top: 150px; border: 2px solid #ff4d4d; color: #ff4d4d; box-shadow: 0 0 20px rgba(255,77,77,0.25); }
-
-        /* =============================================
-           PRESTIGE PROGRESS BAR
-        ============================================= */
-        .prestige-bar-wrap {
-            margin-top: 8px;
-        }
-        .prestige-bar-track {
-            width: 100%;
-            height: 6px;
-            background: rgba(255,204,0,0.12);
-            border-radius: 4px;
-            overflow: hidden;
-            border: 1px solid rgba(255,204,0,0.25);
-        }
-        .prestige-bar-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #ffcc00, #ff9900);
-            border-radius: 4px;
-            transition: width 0.4s ease;
-            box-shadow: 0 0 6px rgba(255,204,0,0.5);
-        }
-        .prestige-bar-label {
-            font-size: 9px;
-            color: rgba(255,204,0,0.6);
-            letter-spacing: 1px;
-            margin-top: 3px;
-            text-align: right;
-        }
-
-        /* =============================================
-           HARVEST CONTROLS
-        ============================================= */
-        .harvest-row {
-            display: flex;
-            gap: 6px;
-            margin-bottom: 6px;
-            align-items: center;
-        }
-        .harvest-row label {
-            font-size: 10px;
-            color: #4da6ff;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            white-space: nowrap;
-            user-select: none;
-        }
-        .harvest-row input[type=checkbox] {
-            accent-color: #4da6ff;
-            width: 12px;
-            height: 12px;
-            cursor: pointer;
-        }
-        .harvest-split {
-            display: flex;
-            gap: 5px;
-            margin-bottom: 6px;
-        }
-        .harvest-split button {
-            flex: 1;
-            padding: 7px 4px !important;
-            font-size: 10px !important;
-            margin-bottom: 0 !important;
-        }
-
-        /* =============================================
-           TOOLTIP
-        ============================================= */
-        #gameTooltip {
-            position: fixed;
-            background: rgba(5, 12, 20, 0.97);
-            border: 1px solid #4da6ff;
-            color: #c8ffe8;
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 10px;
-            padding: 8px 10px;
-            border-radius: 6px;
-            z-index: 9999;
-            pointer-events: none;
-            display: none;
-            max-width: 220px;
-            line-height: 1.6;
-            letter-spacing: 0.4px;
-            box-shadow: 0 4px 24px rgba(0,0,0,0.6);
-            backdrop-filter: blur(6px);
-        }
-
-        /* =============================================
-           TOP NEWS TICKER
-        ============================================= */
-        #newsTicker {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100vw; height: 32px;
-            background: #000813;
-            border-bottom: 2px solid #00ffcc;
-            display: flex;
-            align-items: center;
-            z-index: 500;
-            overflow: hidden;
-        }
-        .ticker-brand {
-            padding: 0 14px;
-            font-size: 9px;
-            font-weight: bold;
-            color: #00ffcc;
-            white-space: nowrap;
-            border-right: 1px solid rgba(0,255,204,0.3);
-            background: #001a14;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            letter-spacing: 2px;
-            gap: 6px;
-            flex-shrink: 0;
-        }
-        .ticker-live-dot {
-            width: 7px; height: 7px;
-            background: #ff2200;
-            border-radius: 50%;
-            animation: livePulse 1s ease-in-out infinite alternate;
-            flex-shrink: 0;
-        }
-        @keyframes livePulse {
-            from { opacity: 1; box-shadow: 0 0 4px #ff2200; }
-            to   { opacity: 0.3; box-shadow: none; }
-        }
-        .ticker-scroll-container {
-            flex: 1;
-            overflow: hidden;
-            height: 100%;
-            position: relative;
-        }
-        #topTickerInner {
-            position: absolute;
-            white-space: nowrap;
-            font-size: 11px;
-            color: #c8ffe8;
-            line-height: 32px;
-            padding: 0 20px;
-            animation: topTickerScroll 55s linear infinite;
-        }
-        @keyframes topTickerScroll {
-            0%   { transform: translateX(100vw); }
-            100% { transform: translateX(-100%); }
-        }
-
-        /* =============================================
-           LEFT / RIGHT COLLAPSIBLE PANELS
-        ============================================= */
-        #leftPanel {
-            position: relative;
-            width: 290px;
-            min-width: 290px;
-            flex-shrink: 0;
-            align-self: stretch;
-            transition: width 0.28s ease, min-width 0.28s ease;
-            background: rgba(5, 12, 20, 0.97);
-            border-right: 2px solid #4da6ff;
-            box-shadow: 4px 0 20px rgba(0,0,0,0.5);
-        }
-        #leftPanel.collapsed {
-            width: 28px;
-            min-width: 28px;
-        }
-        #leftPanelInner {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            overflow-y: auto;
-            overflow-x: hidden;
-            scrollbar-width: thin;
-            scrollbar-color: #4da6ff #050a0f;
-        }
-        #leftPanel.collapsed #leftPanelInner {
-            visibility: hidden;
-        }
-        #leftPanelInner::-webkit-scrollbar { width: 5px; }
-        #leftPanelInner::-webkit-scrollbar-track { background: #050a0f; }
-        #leftPanelInner::-webkit-scrollbar-thumb { background: #4da6ff; border-radius: 10px; }
-
-        #rightPanel {
-            position: relative;
-            width: 270px;
-            min-width: 270px;
-            flex-shrink: 0;
-            align-self: stretch;
-            transition: width 0.28s ease, min-width 0.28s ease;
-            background: rgba(3, 10, 16, 0.97);
-            border-left: 2px solid #00ffcc;
-            box-shadow: -4px 0 20px rgba(0,0,0,0.5);
-        }
-        #rightPanel.collapsed {
-            width: 28px;
-            min-width: 28px;
-        }
-        #rightPanelInner {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            overflow-y: auto;
-            overflow-x: hidden;
-            scrollbar-width: thin;
-            scrollbar-color: #00ffcc #030a10;
-        }
-        #rightPanel.collapsed #rightPanelInner {
-            visibility: hidden;
-        }
-        #rightPanelInner::-webkit-scrollbar { width: 5px; }
-        #rightPanelInner::-webkit-scrollbar-track { background: #030a10; }
-        #rightPanelInner::-webkit-scrollbar-thumb { background: #00ffcc; border-radius: 10px; }
-
-        /* Panel toggle buttons */
-        .panel-toggle {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            z-index: 20;
-            width: 20px;
-            height: 52px;
-            cursor: pointer;
-            font-size: 9px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0;
-            font-family: 'Courier New', Courier, monospace;
-            font-weight: bold;
-            border: none;
-            transition: background 0.15s;
-        }
-        #toggleLeft {
-            right: 0;
-            background: rgba(77,166,255,0.18);
-            color: #4da6ff;
-            border-left: 1px solid rgba(77,166,255,0.4);
-            border-radius: 0 4px 4px 0;
-        }
-        #toggleLeft:hover { background: rgba(77,166,255,0.35); }
-        #toggleRight {
-            left: 0;
-            background: rgba(0,255,204,0.15);
-            color: #00ffcc;
-            border-right: 1px solid rgba(0,255,204,0.4);
-            border-radius: 4px 0 0 4px;
-        }
-        #toggleRight:hover { background: rgba(0,255,204,0.28); }
-
-        /* =============================================
-           MARKET SIDEBAR (right panel contents)
-        ============================================= */
-        #marketSidebar {
-            padding: 14px 12px 20px;
-        }
-        #marketSidebar h2 {
-            color: #00ffcc;
-            font-size: 12px;
-            letter-spacing: 2.5px;
-            text-transform: uppercase;
-            margin: 0 0 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid rgba(0,255,204,0.2);
-        }
-        .mkt-row { display: flex; align-items: center; gap: 5px; padding: 4px 6px; border-radius: 3px; background: rgba(0,255,204,0.04); border: 1px solid rgba(0,255,204,0.1); margin-bottom: 3px; }
-        .mkt-name { font-size: 10px; font-weight: bold; width: 44px; }
-        .mkt-price { font-size: 10px; font-weight: bold; flex: 1; text-align: right; color: #fff; }
-        .mkt-change { font-size: 10px; font-weight: bold; width: 46px; text-align: right; }
-        .mkt-chart { flex: 1.5; height: 18px; }
-        .mkt-event-badge { font-size: 8px; background: rgba(255,204,0,0.2); border: 1px solid #ffcc00; color: #ffcc00; padding: 1px 4px; border-radius: 3px; white-space: nowrap; }
-        .evt-entry { background: rgba(0,0,0,0.55); border-left: 3px solid; border-radius: 0 3px 3px 0; padding: 4px 6px; margin-bottom: 3px; }
-        .evt-title { font-weight: bold; font-size: 10px; }
-        .evt-desc { color: #888; font-size: 9px; margin-top: 1px; }
-        .mkt-cooldown-bar {
-            height: 3px;
-            background: rgba(255,204,0,0.15);
-            border-radius: 2px;
-            margin-top: 2px;
-            overflow: hidden;
-        }
-        .mkt-cooldown-fill {
-            height: 100%;
-            background: #ffcc00;
-            border-radius: 2px;
-            transition: width 1s linear;
-        }
-
-        /* =============================================
-           BREAKING NEWS BANNER
-        ============================================= */
-        #breakingNews {
-            position: fixed;
-            bottom: 0; left: 0;
-            width: 100%;
-            z-index: 1000;
-            pointer-events: none;
-            display: none;
-        }
-        #breakingNews.show {
-            display: block;
-            animation: bnSlideUp 0.45s cubic-bezier(0.22,1,0.36,1) forwards;
-        }
-        @keyframes bnSlideUp {
-            from { transform: translateY(100%); opacity: 0; }
-            to   { transform: translateY(0);    opacity: 1; }
-        }
-        .bn-bar {
-            display: flex;
-            align-items: center;
-            background: linear-gradient(90deg, #0a0000 0%, #120000 40%, #0a0000 100%);
-            border-top: 3px solid #ff1a00;
-            height: 56px;
-            padding: 0 18px;
-            gap: 14px;
-            box-shadow: 0 -4px 30px rgba(255,26,0,0.35);
-        }
-        .bn-logo-block {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background: #ff1a00;
-            padding: 5px 10px;
-            border-radius: 4px;
-            min-width: 66px;
-            flex-shrink: 0;
-        }
-        .bn-logo { font-size: 15px; line-height: 1; }
-        .bn-station {
-            font-size: 6.5px;
-            font-weight: bold;
-            color: #fff;
-            letter-spacing: 0.5px;
-            white-space: nowrap;
-            text-transform: uppercase;
-            margin-top: 2px;
-        }
-        .bn-badge {
-            background: #ff1a00;
-            color: #fff;
-            font-size: 10px;
-            font-weight: bold;
-            padding: 5px 10px;
-            letter-spacing: 2.5px;
-            border-radius: 3px;
-            white-space: nowrap;
-            flex-shrink: 0;
-            animation: bnPulse 0.8s ease infinite alternate;
-        }
-        @keyframes bnPulse {
-            from { background: #ff1a00; }
-            to   { background: #aa0000; }
-        }
-        .bn-divider {
-            width: 2px;
-            height: 32px;
-            background: rgba(255,255,255,0.2);
-            flex-shrink: 0;
-        }
-        .bn-headline {
-            flex: 1;
-            font-size: 15px;
-            font-weight: bold;
-            color: #fff;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            letter-spacing: 0.5px;
-            text-shadow: 0 0 10px rgba(255,100,50,0.4);
-        }
-        .bn-market-note {
-            font-size: 11px;
-            color: #ffcc00;
-            white-space: nowrap;
-            flex-shrink: 0;
-            font-weight: bold;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Crabphony | Breeding Slots &amp; Velvet Casino</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/lounge.css">
 </head>
 <body>
 
-    <!-- ==================== LOADING SCREEN ==================== -->
+    <!-- LOADING -->
     <div id="loadingScreen">
-        <img src="crab.png" id="loadingCrab" alt="Loading Crab">
-        <div class="loader-bar">
-            <div class="loader-fill"></div>
-        </div>
-        <p class="loader-label">Initializing Genetics Lab...</p>
+        <div class="loader-crest">🦀</div>
+        <div class="loader-title">CRABPHONY</div>
+        <div class="loader-sub">VELVET REEF CASINO</div>
+        <div class="loader-bar"><div class="loader-fill"></div></div>
     </div>
 
-    <!-- ==================== MAIN MENU ==================== -->
-    <div id="mainMenu" style="display: none;">
-        <img src="crabphony.png" id="menuLogo" alt="Crabphony">
-        <div class="menu-buttons">
-            <button id="btnNewGame">⚗️ New Game</button>
-            <button id="btnContinueGame">▶ Continue</button>
-            <button id="btnMobile">📱 Crabphony Mobile</button>
-            <button id="btnHowToPlay">📖 How To Play</button>
-            <button id="btnAboutUs">🦀 About</button>
+    <!-- MAIN MENU -->
+    <div id="mainMenu">
+        <div class="menu-card">
+            <div class="menu-bulbs">
+                <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+                <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+            </div>
+            <h1 class="brand-crest">CRABPHONY</h1>
+            <div class="brand-sub">BREEDING SLOTS &amp; VELVET CASINO</div>
+            <p class="menu-tagline">Pull the brass lever to splice Color × Mutation × Element crabs, watch casino chips stream from your tank into Credits, slosh crystal cocktails, and beat Barnaby at Crab-Jack.</p>
+            <div class="menu-buttons">
+                <button class="menu-btn primary" id="btnContinueGame">▶ Enter Casino (Continue)</button>
+                <button class="menu-btn" id="btnNewGame">🎰 New Machine</button>
+                <div class="menu-row-2">
+                    <button class="menu-btn" id="btnHowToPlay">📖 Guide</button>
+                    <button class="menu-btn" id="btnAboutUs">🦀 Lore</button>
+                </div>
+            </div>
+            <div id="menuStats"></div>
         </div>
-        <div id="menuStats" style="display:none; margin-top:20px; padding:10px 22px; background:rgba(0,0,0,0.55); border:1px solid rgba(77,166,255,0.25); border-radius:6px; font-size:10px; color:rgba(77,166,255,0.65); letter-spacing:1.5px; text-align:center; line-height:1.9;"></div>
-        <p class="menu-version">v3.0 — Abyss Edition</p>
     </div>
 
-    <!-- New Game Confirmation Modal -->
-    <div id="newGameModal" style="display:none; position:fixed; inset:0; z-index:9000; background:rgba(0,5,12,0.92); backdrop-filter:blur(8px); align-items:center; justify-content:center; flex-direction:column; gap:20px;">
-        <div style="background:rgba(5,15,30,0.98); border:1px solid rgba(255,77,77,0.5); border-radius:14px; padding:36px 44px; text-align:center; max-width:380px; box-shadow:0 0 60px rgba(255,77,77,0.15);">
-            <div style="font-size:36px; margin-bottom:12px;">⚠️</div>
-            <h2 style="color:#ff4d4d; font-family:'Courier New',monospace; font-size:16px; letter-spacing:2px; margin:0 0 10px;">START NEW GAME?</h2>
-            <p style="color:rgba(200,255,232,0.7); font-family:'Courier New',monospace; font-size:11px; line-height:1.7; margin:0 0 24px;">Your current save will be permanently erased.<br>All progress, barnacles, and upgrades lost.</p>
-            <div style="display:flex; gap:12px; justify-content:center;">
-                <button id="btnNewGameConfirm" style="flex:1; padding:12px 0; background:rgba(255,77,77,0.15); border:1px solid #ff4d4d; color:#ff4d4d; font-family:'Courier New',monospace; font-size:11px; letter-spacing:1px; border-radius:6px; cursor:pointer; transition:all 0.15s;">⚠️ YES, ERASE &amp; START</button>
-                <button id="btnNewGameCancel" style="flex:1; padding:12px 0; background:rgba(77,166,255,0.1); border:1px solid #4da6ff; color:#4da6ff; font-family:'Courier New',monospace; font-size:11px; letter-spacing:1px; border-radius:6px; cursor:pointer; transition:all 0.15s;">CANCEL</button>
+    <!-- CASINO ROOM -->
+    <div id="gameLayer">
+
+        <!-- Room Architecture: Velvet Drapes, Art-Deco Sconces, Ambient Alcoves & Mahogany Wainscot -->
+        <div class="room-bg-architecture" aria-hidden="true">
+            <div class="room-spotlight"></div>
+            <div class="happy-beams"><span></span><span></span></div>
+            <div class="velvet-drape left"></div>
+            <div class="velvet-drape right"></div>
+            <div class="wall-sconce left"><span class="sconce-bulb"></span><span class="sconce-glow"></span></div>
+            <div class="wall-sconce right"><span class="sconce-bulb"></span><span class="sconce-glow"></span></div>
+            <div class="room-alcove-slots">
+                <div class="bg-slot-silhouette"><div class="bg-slot-screen"></div></div>
+                <div class="bg-slot-silhouette"><div class="bg-slot-screen magenta"></div></div>
+            </div>
+            <div class="room-wainscot">
+                <div class="wainscot-rail"></div>
+                <div class="wainscot-panels">
+                    <span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
             </div>
         </div>
-    </div>
 
-    <!-- ==================== TOP NEWS TICKER ==================== -->
-    <div id="newsTicker" style="display:none;">
-        <div class="ticker-brand">
-            <div class="ticker-live-dot"></div>
-            CRAB-TV MARKET
+        <!-- Live Bartender Barnaby Cameo Medallion (Reacts to Rare Splices, Pearls & Bell Sales!) -->
+        <button class="barnaby-cameo" id="barnabyCameo" type="button" title="Dealer Barnaby — Click to play Crab-Jack &amp; order Velvet Cocktails">
+            <img src="assets/barnaby.png?v=8" alt="Barnaby" class="barnaby-cameo-img" onerror="this.style.display='none'">
+            <span class="barnaby-cameo-tag">BARNABY</span>
+            <span class="barnaby-speech" id="barnabySpeech">Pull the brass lever, boss!</span>
+        </button>
+
+        <!-- Interactive Pedestal Lounge Order / Tip CRT Terminal (Left Floor) -->
+        <div class="tip-pedestal" id="orderTerminal" title="Barnaby's Lounge Order — Click to visit Crab-Jack &amp; Bar">
+            <div class="tip-crt">
+                <div class="tip-crt-screen" id="orderPill">Spin 2× (0/2)</div>
+            </div>
+            <div class="tip-table-top"></div>
+            <div class="tip-table-leg"></div>
+            <div class="tip-table-base"></div>
         </div>
-        <div class="ticker-scroll-container">
-            <div id="topTickerInner">Connecting to Crab Stock Exchange...</div>
+
+        <!-- Fullscreen Verlet Pneumatic Tubes & Streaming Casino Chip Overlay -->
+        <canvas id="roomFxCanvas"></canvas>
+
+        <div class="room-neon-sign">
+            <div class="neon-main">Lucky Crab</div>
+            <div class="neon-sub">CASINO</div>
         </div>
-    </div>
 
-    <!-- ==================== GAME LAYER ==================== -->
-    <div id="gameLayer" style="display: none;">
+        <!-- Sleek Minimalist Top-Right Utility Dock -->
+        <div id="roomTopControls">
+            <span class="room-pill stat-pill" title="VIP Lounge Chips">🎟️ <span id="topChipCount">3</span></span>
+            <span class="room-pill stat-pill" title="Golden Barnacles">🪙 <span id="barnacleDisplay">0</span></span>
+            <span class="room-pill stat-pill" id="abyssalWrap" style="display:none;" title="Abyssal Pearls">🦪 <span id="abyssalDisplay">0</span></span>
+            <button id="btnToggleMusic" class="room-pill icon-pill active" title="Toggle Jazz Music">🎷</button>
+            <button id="btnToggleSfx" class="room-pill icon-pill active" title="Toggle Sound FX">🔊</button>
+            <button id="btnOpenAch" class="room-pill" title="Trophy Case">🏅 <span id="achCountBadge">0/14</span></button>
+            <button id="btnBackToMenu" class="room-pill icon-pill" title="Main Menu">☰</button>
+        </div>
 
-        <!-- LEFT PANEL (shop) -->
-        <div id="leftPanel">
-            <button class="panel-toggle" id="toggleLeft" title="Collapse shop">◀</button>
-            <div id="leftPanelInner">
-                <div id="shop">
-                    <img src="crabphony.png" id="sidebarLogo" alt="Crabphony">
-
-                    <!-- Tank Management -->
-                    <div class="shop-section">
-                        <h2>🪣 Tank Management</h2>
-                        <button id="btnBuyCapacity" data-tooltip="Adds 5 more crab slots to your tank. More crabs = more passive income.">
-                            Expand Tank <span class="lvl-badge" id="lvlCapacity">Lv 0</span>
-                            <span class="sub">+5 slots · Cost: <span id="costCapacity">100</span> pts</span>
-                        </button>
-                        <button id="btnBuyFiltration" data-tooltip="Improves water quality, extending every crab's lifespan by 2,000 ticks per level. Max 5 levels.">
-                            Water Filtration <span class="lvl-badge" id="lvlFiltration">Lv 0</span>
-                            <span class="sub">Slows aging · <span id="costFiltration">400</span> pts</span>
-                        </button>
-                        <button id="btnBuyHeating" data-tooltip="Thermal vents give Orange+ crabs +50% passive income per level. Does not affect Red-Purple. Max 5 levels.">
-                            Heating System <span class="lvl-badge" id="lvlHeating">Lv 0</span>
-                            <span class="sub">+50% rare income · <span id="costHeating">1000</span> pts</span>
-                        </button>
-                    </div>
-
-                    <!-- Breeding Lab -->
-                    <div class="shop-section">
-                        <h2>🧬 Breeding Lab</h2>
-                        <button id="btnBuyBlueCrab" data-tooltip="Imports a Blue crab directly. Useful early on to kickstart higher-tier breeding without waiting for a mutation.">
-                            Import Blue Crab
-                            <span class="sub">Cost: <span id="costBlueCrab">50</span> pts</span>
-                        </button>
-                        <button id="btnBuyAutoFeeder" data-tooltip="Automatically drops food pellets into the tank at regular intervals. Higher levels feed faster. Max 9 levels.">
-                            Auto-Feeder <span class="lvl-badge" id="lvlFeeder">Lv 0</span>
-                            <span class="sub">Cost: <span id="costFeeder">200</span> pts</span>
-                        </button>
-                        <button id="btnBuyKelpFarm" data-tooltip="A slow but free secondary food source. Drops food every few seconds passively. Stacks with Auto-Feeder. Max 4 levels.">
-                            Kelp Farm <span class="lvl-badge" id="lvlKelpFarm">Lv 0</span>
-                            <span class="sub">Passive food · <span id="costKelpFarm">600</span> pts</span>
-                        </button>
-                        <button id="btnBuyCrabWhisperer" data-tooltip="Widens the breeding detection radius by 40% per level. Crabs breed when both are fed and nearby. Max 3 levels.">
-                            Crab Whisperer <span class="lvl-badge" id="lvlCrabWhisperer">Lv 0</span>
-                            <span class="sub">Wider breed radius · <span id="costCrabWhisperer">3000</span> pts</span>
-                        </button>
-                    </div>
-
-                    <!-- Research -->
-                    <div class="shop-section">
-                        <h2>🔬 Research</h2>
-                        <button id="btnBuyMutation" data-tooltip="Each level adds +10% to every crab's mutation chance, making higher tier births more likely when two fed crabs breed.">
-                            Genetics Lab <span class="lvl-badge" id="lvlMutation">Lv 0</span>
-                            <span class="sub">Cost: <span id="costMutation">500</span> pts</span>
-                        </button>
-                        <button id="btnBuyMutationBoost" data-tooltip="Supercharges mutation probability by +50% per level on top of the Genetics Lab bonus. For chasing Rainbow crabs. Max 4 levels.">
-                            Mutation Accelerator <span class="lvl-badge" id="lvlMutationBoost">Lv 0</span>
-                            <span class="sub">+50% mutation odds · <span id="costMutationBoost">8000</span> pts</span>
-                        </button>
-                    </div>
-
-                    <!-- Security -->
-                    <div class="shop-section">
-                        <h2>🛡️ Security</h2>
-                        <button id="btnBuyPredatorGuard" data-tooltip="Deploys a submarine patrol that deflects shark attacks. Lv1=33%, Lv2=60%, Lv3=80%, Lv4=95% deflect chance. Also reduces attack frequency.">
-                            Predator Guard <span class="lvl-badge" id="lvlPredatorGuard">Lv 0</span>
-                            <span class="sub">Deflects attacks · <span id="costPredatorGuard">750</span> pts</span>
-                        </button>
-                    </div>
-
-                    <!-- Economy -->
-                    <div class="shop-section">
-                        <h2>💰 Economy</h2>
-                        <button id="btnBuyMarketInsider" data-tooltip="Grants inside knowledge of the Crab Exchange. Each level adds +25% to all harvest yields. Stacks with market events. Max 5 levels.">
-                            Market Insider <span class="lvl-badge" id="lvlMarketInsider">Lv 0</span>
-                            <span class="sub">+25% harvest yield · <span id="costMarketInsider">2500</span> pts</span>
-                        </button>
-                    </div>
-
-                    <!-- Harvester -->
-                    <div class="shop-section">
-                        <h2>🌾 Harvester</h2>
-                        <select id="harvestSelect"></select>
-                        <div class="harvest-row">
-                            <label><input type="checkbox" id="chkKeepOne"> Keep 1 Safe</label>
+        <!-- LEFT SLIDE-OUT HEIRLOOM CRAB LEDGER -->
+        <aside id="ledgerDrawer" class="collapsed">
+            <div class="clipboard-body">
+                <div class="clipboard-clip"><span class="clip-plate">VELVET REEF</span></div>
+                <div class="clipboard-paper">
+                    <div class="ledger-header-block">
+                        <div class="ledger-kicker">MANIFEST · NO. 05</div>
+                        <div class="ledger-title">The Crab Ledger</div>
+                        <div class="ledger-stats-strip">
+                            <div class="lstat"><span class="lstat-k">POP</span><b class="lstat-v" id="ledgerPopStat">6/10</b></div>
+                            <div class="lstat"><span class="lstat-k">YIELD</span><b class="lstat-v green" id="ledgerYieldStat">+16/s</b></div>
+                            <div class="lstat"><span class="lstat-k">TIERS</span><b class="lstat-v gold" id="ledgerSpeciesStat">3/15</b></div>
                         </div>
-                        <div class="harvest-split">
-                            <button id="btnHarvestHalf">Harvest Half<span class="sub">half of stock</span></button>
-                            <button id="btnHarvest">Harvest All<span class="sub">+<span id="harvestYield">0</span> pts · <span id="harvestCooldownLabel" style="color:#ffcc00;"></span></span></button>
+                        <div class="ledger-sub" id="ledgerSummary" style="display:none;"></div>
+                    </div>
+                    <div class="ledger-filters">
+                        <select id="filterColor" title="Filter by Color"><option value="all">Color</option></select>
+                        <select id="filterTrait" title="Filter by Mutation"><option value="all">Mutation</option></select>
+                        <select id="filterElem" title="Filter by Element"><option value="all">Element</option></select>
+                    </div>
+                    <div class="ledger-sort-bar" id="ledgerSortBar">
+                        <button class="lsort-btn active" data-ledger-sort="yield" type="button">Top $/s</button>
+                        <button class="lsort-btn" data-ledger-sort="count" type="button">Count</button>
+                        <button class="lsort-btn" data-ledger-sort="rarity" type="button">Rarity</button>
+                    </div>
+                    <div id="ledgerRows"></div>
+                    <div class="ledger-footer-bar">
+                        <div class="ledger-worth">Worth <b id="ledgerNetWorth">0</b></div>
+                        <button class="ledger-spot-btn" id="btnSpotRichest" type="button" title="Spotlight your highest-earning crab in the tank">✦ Spot Best</button>
+                    </div>
+                </div>
+            </div>
+            <button class="drawer-tab-btn" id="btnToggleLedger" title="Toggle Crab Ledger">▶</button>
+        </aside>
+
+        <!-- RIGHT SLIDE-OUT WALL CRAB-TV MONITOR -->
+        <aside id="tvDrawer" class="collapsed">
+            <button class="tv-tab-btn" id="btnToggleTv" title="Toggle Live CRAB-TV Exchange">◀</button>
+            <div class="wall-tv" id="wallMarketTv" title="Click to open full CRAB-TV Market">
+                <div class="wall-tv-head">
+                    <div class="wall-tv-brand">
+                        <span class="tv-code">CRAB-TV</span>
+                        <span class="tv-sub">REEF EXCHANGE</span>
+                    </div>
+                    <span class="tv-live-badge">● LIVE</span>
+                </div>
+                <div class="wall-tv-grid" id="wallTvGrid"></div>
+                <div class="wall-tv-ticker">
+                    <span id="wallTvTicker">LIVE MARKET · STREAMING CASINO CHIPS · PULL LEVER TO BREED</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CENTER STAGE: SLOT CABINET + ROLLING BAR CART -->
+        <main class="cabinet-stage">
+            <div class="slot-cabinet-wrap">
+                <section class="slot-cabinet" id="slotCabinetEl">
+                    <!-- Marquee -->
+                    <div class="cabinet-marquee">
+                        <div class="marquee-bulbs">
+                            <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+                            <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+                            <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+                        </div>
+                        <h1 class="marquee-title">CRABPHONY</h1>
+                        <div class="marquee-sub">BREEDING SLOTS</div>
+                    </div>
+
+                    <!-- Credits & Spin Strip -->
+                    <div class="cabinet-strip">
+                        <div class="strip-credits" id="creditsCounterWrap">
+                            <span class="cred-kicker">CREDITS</span>
+                            <span class="cred-amount" id="scoreDisplay">0</span>
+                            <span class="strip-ips" id="ipsDisplay">(+0.4/s)</span>
+                        </div>
+                        <button class="strip-pull" id="btnPullStrip" type="button">
+                            <span class="spin-tag">SPIN</span>
+                            <span class="spin-price" id="spinCostLabel">15</span>
+                        </button>
+                    </div>
+
+                    <!-- 3 Illustrated Cylindrical Reels -->
+                    <div class="reels-row">
+                        <div class="reel-housing">
+                            <div class="reel-head">COLOR</div>
+                            <div class="reel-window" id="reelColor">
+                                <div class="reel-drum">
+                                    <canvas class="reel-crab-canvas" id="reelColorCanvas" width="84" height="52"></canvas>
+                                    <div class="reel-val-label" id="reelColorTxt">Red</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="reel-housing">
+                            <div class="reel-head">MUTATION</div>
+                            <div class="reel-window" id="reelTrait">
+                                <div class="reel-drum">
+                                    <canvas class="reel-crab-canvas" id="reelTraitCanvas" width="84" height="52"></canvas>
+                                    <div class="reel-val-label" id="reelTraitTxt">Classic</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="reel-housing">
+                            <div class="reel-head">ELEMENT</div>
+                            <div class="reel-window" id="reelElem">
+                                <div class="reel-drum">
+                                    <canvas class="reel-crab-canvas" id="reelElemCanvas" width="84" height="52"></canvas>
+                                    <div class="reel-val-label" id="reelElemTxt">Plain</div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Evolution / Prestige -->
-                    <div class="shop-section">
-                        <h2 class="gold">⭐ Evolution</h2>
-                        <p style="font-size:10px; color:#666; margin-bottom:8px;">Prestiges: <span id="prestigeCountDisplay">0</span></p>
-                        <button id="btnPrestige">
-                            CARCINIZE
-                            <span class="sub">Requires 100,000 pts → Golden Barnacles</span>
+                    <!-- Side VIP INSERT Slots + 2 Parent Breeding Portholes -->
+                    <div class="parents-stage-row">
+                        <button class="insert-slot-btn" id="btnInsertLeft" type="button" title="Insert 1 🎟️ VIP Chip for a Golden High-Roller Super-Spin (Guaranteed Rare Mutation &amp; Element!)">
+                            <span class="insert-led"></span>
+                            <span class="insert-txt">INSERT</span>
                         </button>
-                        <button id="btnPrestige2" style="display:none; border-color:#00ffcc !important; color:#00ffcc !important; margin-top:6px;">
-                            ⚓ ABYSSAL DIVE
-                            <span class="sub" style="color:#00ffcc;">10M pts + 3 prestiges → Abyssal Pearl</span>
+
+                        <div class="parents-row">
+                            <div class="parent-slot" id="parentSlotA" title="Click to cycle Parent A from your tank">
+                                <div class="porthole"><canvas id="parentCanvasA" width="62" height="62"></canvas></div>
+                                <span class="parent-label" id="parentLabelA">Red Crab</span>
+                            </div>
+                            <div class="parent-slot" id="parentSlotB" title="Click to cycle Parent B from your tank">
+                                <div class="porthole"><canvas id="parentCanvasB" width="62" height="62"></canvas></div>
+                                <span class="parent-label" id="parentLabelB">Blue Crab</span>
+                            </div>
+                        </div>
+
+                        <button class="insert-slot-btn" id="btnInsertRight" type="button" title="Insert 1 🎟️ VIP Chip for a Golden High-Roller Super-Spin (Guaranteed Rare Mutation &amp; Element!)">
+                            <span class="insert-led"></span>
+                            <span class="insert-txt">INSERT</span>
                         </button>
                     </div>
 
-                    <!-- Danger Zone -->
-                    <div class="shop-section">
-                        <h2 class="red">☠️ Danger Zone</h2>
-                        <p class="warn-text">⚠ THIS WIPES EVERYTHING</p>
-                        <button id="btnHardReset">ERASE ALL DATA</button>
+                    <div class="chute-bar" id="chuteBar">▼ ▼ ▼ NEW CRAB ▼ ▼ ▼</div>
+
+                    <!-- Built-In Aquarium Tank -->
+                    <div class="tank-bezel" id="tankBezel">
+                        <div class="tank-hud-overlay">
+                            <span class="tank-badge">🦀 <span id="popDisplay">6/10</span></span>
+                            <button class="tank-badge vibe-pill" id="btnHappyHour" style="cursor:pointer;" disabled>🔥 0%</button>
+                        </div>
+                        <canvas id="gameCanvas"></canvas>
+                    </div>
+                </section>
+
+                <!-- Physical Draggable Red-Knob Pull Lever -->
+                <div class="lever-assembly" id="slotLever" title="Click or Drag Lever Down to Spin &amp; Hatch!">
+                    <div class="lever-mount"></div>
+                    <div class="lever-arm" id="leverArm"><div class="lever-knob"></div></div>
+                </div>
+            </div>
+
+            <!-- RIGHT SIDE: VALVES + BRASS ROLLING BAR CART (UNOBSTRUCTED CEILING PNEUMATIC TUBES!) -->
+            <aside class="bar-station">
+
+                <!-- Brass Wall Valve Switches (Positioned cleanly beside the wide overhead tubes) -->
+                <div class="pipe-switches">
+                    <button class="pipe-btn" id="btnPipeMartini" title="Flip Martini Vacuum Tube (expands ceiling suction tube &amp; siphons crabs into Martini glass)">
+                        <div class="valve-track"><div class="pipe-knob martini-knob"></div></div>
+                        <span>🍸 MARTINI</span>
+                    </button>
+                    <button class="pipe-btn" id="btnPipeFlute" title="Flip Champagne Flute Tube (expands golden ceiling tube &amp; auto-feeds vibe bubbles)">
+                        <div class="valve-track"><div class="pipe-knob flute-knob"></div></div>
+                        <span>🥂 FLUTE</span>
+                    </button>
+                </div>
+
+                <!-- Authentic Brass Rolling Bar Cart -->
+                <div class="bar-cart-trolley" id="barCartEl">
+                    <div class="cart-handle-right"></div>
+
+                    <!-- Top Shelf: Draggable Sloshing Martini + Brass Service Bell + Draggable Sloshing Flute -->
+                    <div class="cart-top-props">
+                        <div class="drink-wrap martini-zone" id="martiniDropZone" title="Drag crabs here OR grab &amp; shake the glass to slosh!">
+                            <canvas id="martiniGlassCanvas" width="96" height="92"></canvas>
+                            <span class="martini-count-badge" id="martiniCountBadge"></span>
+                            <span class="flow-tag-pill" id="martiniFlowPill">tank → martini</span>
+                        </div>
+                        <button class="bell-btn" id="btnRingSellBell" title="Ring Service Bell to Cash Out Martini Glass (+35% Bonus!)">
+                            <span class="brass-bell">
+                                <span class="bell-plunger"></span>
+                                <span class="bell-dome"></span>
+                                <span class="bell-base"></span>
+                            </span>
+                        </button>
+                        <div class="drink-wrap flute-zone" id="fluteZone" title="Click for fizzy vibe boost OR drag &amp; swing to slosh!">
+                            <canvas id="fluteGlassCanvas" width="58" height="92"></canvas>
+                            <span class="flow-tag-pill flute-tag" id="fluteFlowPill">flute → tank</span>
+                        </div>
+                    </div>
+
+                    <div class="cart-rail-top"></div>
+
+                    <!-- Hanging Paper Forms + Sell Plaque -->
+                    <div class="cart-mid-deck">
+                        <div class="cart-forms">
+                            <button class="cart-note yellow-slip" id="btnOpenUpgrades" type="button">
+                                <span class="note-pin"></span>
+                                <span class="note-stamp" id="upgradeReadyStamp"></span>
+                                <span class="note-head">UPGRADE<br>ORDER 7-U</span>
+                                <span class="note-lines"></span>
+                                <span class="note-hand">tap to inspect</span>
+                            </button>
+                            <button class="cart-note white-slip" id="btnOpenPrestige" type="button">
+                                <span class="note-pin"></span>
+                                <span class="note-stamp prestige-stamp" id="prestigePctStamp">0%</span>
+                                <span class="note-head">REQUISITION<br>FORM 5-B</span>
+                                <span class="note-lines"></span>
+                                <span class="note-hand">carcinize lab</span>
+                            </button>
+                        </div>
+
+                        <button class="bell-sell-banner" id="martiniSellBanner" type="button">
+                            <span class="sell-title">🔔 RING TO SELL</span>
+                            <span class="sell-amt"><span id="martiniValueLabel">0.0</span> pts</span>
+                        </button>
+                    </div>
+
+                    <div class="cart-rail-bot">
+                        <div class="cart-chip-stack" aria-hidden="true">
+                            <span class="cstack red"></span>
+                            <span class="cstack gold"></span>
+                        </div>
+                    </div>
+
+                    <div class="cart-wheels" aria-hidden="true">
+                        <span class="cart-wheel"></span>
+                        <span class="cart-wheel"></span>
                     </div>
                 </div>
-            </div>
-        </div>
+            </aside>
+        </main>
 
-        <!-- CENTER: CANVAS WRAPPER -->
-        <div id="canvasWrapper">
-            <!-- HUD -->
-            <div id="ui">
-                <p class="hud-label">Points</p>
-                <p class="hud-val" style="font-size:16px;">⚡ <span id="scoreDisplay">0.0</span></p>
-                <p class="hud-label" style="margin-top:6px;">Population</p>
-                <p class="hud-val">🦀 <span id="popDisplay">2</span> / <span id="maxPopDisplay">10</span></p>
-                <p class="hud-label" style="margin-top:6px;">Multiplier</p>
-                <p class="hud-gold">✕ <span id="multiplierDisplay">1.0</span></p>
-                <p class="hud-label" style="margin-top:6px;">Golden Barnacles</p>
-                <p class="hud-gold">🪙 <span id="barnacleDisplay">0</span></p>
-                <div id="abyssalRow" style="display:none; margin-top:6px;">
-                    <p class="hud-label">Abyssal Pearls</p>
-                    <p style="color:#00ffcc; font-weight:bold; margin:3px 0; font-size:13px;">🦪 <span id="abyssalDisplay">0</span></p>
-                </div>
-                <div id="achieveRow" style="display:none; margin-top:6px;">
-                    <p class="hud-label">Achievement Bonus</p>
-                    <p style="color:#00ff88; font-weight:bold; margin:3px 0; font-size:12px;">+<span id="achieveBonusDisplay">0</span>%</p>
-                </div>
-                <!-- Prestige Progress -->
-                <div class="prestige-bar-wrap" id="prestigeBarWrap">
-                    <p class="hud-label" style="margin-top:6px;">⭐ To Carcinize</p>
-                    <div class="prestige-bar-track">
-                        <div class="prestige-bar-fill" id="prestigeBarFill" style="width:0%"></div>
-                    </div>
-                    <div class="prestige-bar-label" id="prestigeBarLabel">0 / 100K</div>
-                </div>
-            </div>
+        <!-- Subtle Keyboard & Zoom Hint -->
+        <div class="room-micro-hint">scroll zoom · Space spin · 0 reset</div>
 
-            <!-- Main game canvas -->
-            <canvas id="gameCanvas"></canvas>
-
-            <!-- Notifications -->
-            <div id="achievementNotif" class="game-notif"></div>
-            <div id="threatNotif" class="game-notif"></div>
-        </div>
-
-        <!-- RIGHT PANEL (market) -->
-        <div id="rightPanel">
-            <button class="panel-toggle" id="toggleRight" title="Collapse market">▶</button>
-            <div id="rightPanelInner">
-                <div id="marketSidebar"></div>
-                <div id="crabKey"></div>
-            </div>
-        </div>
-
+        <!-- MODERNIZED BOTTOM DOCK -->
+        <nav id="bottomBar">
+            <button class="bbar-btn" data-open-drawer="paneCodex">🦀 CRABOPEDIA</button>
+            <button class="bbar-btn" data-open-drawer="paneCasino">🃏 CRAB-JACK &amp; BAR <span class="dock-badge" id="dockChipPill">3</span></button>
+            <button class="bbar-btn" data-open-drawer="paneMarket">📈 CRAB-TV MARKET</button>
+            <button class="bbar-btn" data-open-drawer="paneLab">⚗️ UPGRADES &amp; PRESTIGE <span class="dock-badge green" id="dockUpgPill" style="display:none;">0</span></button>
+        </nav>
     </div>
 
-    <!-- ==================== BREAKING NEWS BANNER ==================== -->
-    <div id="breakingNews">
-        <div class="bn-bar">
-            <div class="bn-logo-block">
-                <span class="bn-logo">📡</span>
-                <span class="bn-station">Crabphony Ch. 5</span>
+    <!-- MODERNIZED MODAL DRAWERS -->
+    <div id="drawerOverlay">
+        <div class="drawer-window">
+            <div class="drawer-header">
+                <div class="drawer-tabs">
+                    <button class="dtab active" data-drawer-target="paneCodex">🦀 Crabopedia</button>
+                    <button class="dtab" data-drawer-target="paneCasino">🃏 Crab-Jack &amp; Bar</button>
+                    <button class="dtab" data-drawer-target="paneMarket">📈 CRAB-TV Market</button>
+                    <button class="dtab" data-drawer-target="paneLab">⚗️ Upgrades &amp; Lab</button>
+                </div>
+                <button class="drawer-close" id="btnCloseDrawer">✕</button>
             </div>
-            <div class="bn-badge">BREAKING NEWS</div>
-            <div class="bn-divider"></div>
-            <div id="bnHeadline" class="bn-headline">Markets are shifting...</div>
-            <div id="bnMarketNote" class="bn-market-note"></div>
+
+            <div class="drawer-body">
+                <!-- CODEX -->
+                <div id="paneCodex" class="drawer-pane active">
+                    <div class="pane-head-row">
+                        <div>
+                            <span class="pane-title">15 Chromatic Crab Species</span>
+                            <span class="pane-subtitle">Splice Color × Mutation × Element to complete the reef</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <div class="codex-filters" id="codexFilterBar">
+                                <button class="cf-btn active" data-codex-filter="all" type="button">All</button>
+                                <button class="cf-btn" data-codex-filter="discovered" type="button">Discovered</button>
+                                <button class="cf-btn" data-codex-filter="owned" type="button">In Tank</button>
+                            </div>
+                            <span id="codexProgressLabel" class="pane-pill">3 / 15 Discovered</span>
+                        </div>
+                    </div>
+                    <div class="codex-grid" id="crabKey"></div>
+                </div>
+
+                <!-- CASINO & BAR -->
+                <div id="paneCasino" class="drawer-pane">
+                    <div class="vip-chip-bar">
+                        <div class="vip-chip-info">
+                            <span class="vip-label">VIP LOUNGE CHIPS</span>
+                            <b class="gold-mono">🎟️ <span id="casinoChipCount">3</span></b>
+                        </div>
+                        <button id="btnBuyChip" class="action-btn">+1 🎟️ Chip (<span id="buyChipCost">200</span>)</button>
+                    </div>
+                    <div class="subtab-row">
+                        <button class="dtab active" data-casino-tab="casTabBj">🃏 Crab-Jack (21)</button>
+                        <button class="dtab" data-casino-tab="casTabBar">🍸 Velvet Bar Cocktails</button>
+                    </div>
+                    <div id="casTabBj" class="casino-pane active">
+                        <div class="felt-table">
+                            <div class="felt-dealer-bar">
+                                <div class="dealer-id">
+                                    <img src="assets/barnaby.png?v=8" alt="Dealer Barnaby" class="dealer-avatar" onerror="this.style.display='none'">
+                                    <div>
+                                        <div style="color:var(--gold);font-weight:800;font-size:13px;">Dealer Barnaby</div>
+                                        <div style="color:#a7f3d0;font-size:11px;">Hand: <b id="bjDealerScore">—</b></div>
+                                    </div>
+                                </div>
+                                <span class="felt-rule-pill">Natural 21 = 2.5× · Win Streaks stack!</span>
+                            </div>
+                            <div class="bj-cards" id="bjDealerCards"></div>
+                            <div id="bjMsg" class="bj-status-msg"></div>
+                            <div class="bj-cards" id="bjPlayerCards"></div>
+                            <div style="text-align:center;font-size:12px;color:#bae6fd;margin-bottom:10px;font-weight:700;">Your Hand (<span id="bjPlayerScore">—</span>)</div>
+                            <div class="bj-controls">
+                                <select id="bjBetSelect" class="felt-select">
+                                    <option value="chip1">Bet 1 🎟️</option>
+                                    <option value="chip3">Bet 3 🎟️</option>
+                                    <option value="pts5">Bet 5% Points</option>
+                                </select>
+                                <button id="btnBjDeal" class="action-btn">DEAL</button>
+                                <button id="btnBjHit" class="action-btn teal" disabled>HIT</button>
+                                <button id="btnBjStand" class="action-btn" disabled>STAND</button>
+                                <button id="btnBjDouble" class="action-btn" disabled>DOUBLE</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="casTabBar" class="casino-pane">
+                        <div class="cocktail-grid" id="cocktailList"></div>
+                    </div>
+                </div>
+
+                <!-- MARKET -->
+                <div id="paneMarket" class="drawer-pane">
+                    <div class="pane-head-row">
+                        <div>
+                            <span class="pane-title">CRAB-TV Live Reef Exchange</span>
+                            <span class="pane-subtitle">Live price curves update every 3 seconds</span>
+                        </div>
+                        <span class="tv-live-badge" style="font-size:10px;padding:3px 9px;">● MARKET OPEN</span>
+                    </div>
+                    <div class="mkt-grid" id="marketGrid"></div>
+                    <div id="eventLog" style="margin-top:12px;"></div>
+                </div>
+
+                <!-- UPGRADES & PRESTIGE -->
+                <div id="paneLab" class="drawer-pane">
+                    <div class="pane-head-row">
+                        <div>
+                            <span class="pane-title">Casino Engineering &amp; Genetics Lab</span>
+                            <span class="pane-subtitle">Upgrade tank capacity, mutation odds &amp; automation</span>
+                        </div>
+                    </div>
+                    <div class="upg-grid">
+                        <button id="btnBuyCapacity" class="upg-btn"><div class="upg-top"><span class="upg-name">🏗️ Expand Tank<span class="lvl-badge" id="lvlCapacity">Lv 0</span></span><span class="upg-cost" id="costCapacity">100</span></div><div class="upg-desc">+5 max crabs in aquarium</div><div class="upg-pips" data-pip-key="tankCapacity"></div></button>
+                        <button id="btnBuyBlueCrab" class="upg-btn"><div class="upg-top"><span class="upg-name">💎 Import Blue<span class="lvl-badge" id="lvlBlueCrab">Lv 0</span></span><span class="upg-cost" id="costBlueCrab">50</span></div><div class="upg-desc">Drops a fresh Blue crab</div><div class="upg-pips" data-pip-key="blueCrabsBought"></div></button>
+                        <button id="btnBuyAutoFeeder" class="upg-btn"><div class="upg-top"><span class="upg-name">🍤 Auto-Feeder<span class="lvl-badge" id="lvlFeeder">Lv 0</span></span><span class="upg-cost" id="costFeeder">200</span></div><div class="upg-desc">Drops reef bait automatically</div><div class="upg-pips" data-pip-key="autoFeeder"></div></button>
+                        <button id="btnBuyMutation" class="upg-btn"><div class="upg-top"><span class="upg-name">🧬 Genetics Lab<span class="lvl-badge" id="lvlMutation">Lv 0</span></span><span class="upg-cost" id="costMutation">500</span></div><div class="upg-desc">+10% tier mutation odds</div><div class="upg-pips" data-pip-key="mutationLab"></div></button>
+                        <button id="btnBuyFiltration" class="upg-btn"><div class="upg-top"><span class="upg-name">💧 Filtration<span class="lvl-badge" id="lvlFiltration">Lv 0</span></span><span class="upg-cost" id="costFiltration">400</span></div><div class="upg-desc">Extends crab lifespan</div><div class="upg-pips" data-pip-key="filtration"></div></button>
+                        <button id="btnBuyHeating" class="upg-btn"><div class="upg-top"><span class="upg-name">🌋 Thermal Vents<span class="lvl-badge" id="lvlHeating">Lv 0</span></span><span class="upg-cost" id="costHeating">1.0K</span></div><div class="upg-desc">+50% Orange+ crab income</div><div class="upg-pips" data-pip-key="heating"></div></button>
+                        <button id="btnBuyKelpFarm" class="upg-btn"><div class="upg-top"><span class="upg-name">🌿 Kelp Garden<span class="lvl-badge" id="lvlKelpFarm">Lv 0</span></span><span class="upg-cost" id="costKelpFarm">600</span></div><div class="upg-desc">Lush swaying kelp + free bait</div><div class="upg-pips" data-pip-key="kelpFarm"></div></button>
+                        <button id="btnBuyCrabWhisperer" class="upg-btn"><div class="upg-top"><span class="upg-name">🎷 Whisperer<span class="lvl-badge" id="lvlCrabWhisperer">Lv 0</span></span><span class="upg-cost" id="costCrabWhisperer">3.0K</span></div><div class="upg-desc">+40% breeding aura radius</div><div class="upg-pips" data-pip-key="crabWhisperer"></div></button>
+                        <button id="btnBuyPredatorGuard" class="upg-btn"><div class="upg-top"><span class="upg-name">🛸 Patrol Sub<span class="lvl-badge" id="lvlPredatorGuard">Lv 0</span></span><span class="upg-cost" id="costPredatorGuard">750</span></div><div class="upg-desc">Auto-zaps reef sharks</div><div class="upg-pips" data-pip-key="predatorGuard"></div></button>
+                        <button id="btnBuyMarketInsider" class="upg-btn"><div class="upg-top"><span class="upg-name">📈 Insider<span class="lvl-badge" id="lvlMarketInsider">Lv 0</span></span><span class="upg-cost" id="costMarketInsider">2.5K</span></div><div class="upg-desc">+25% Martini sell payouts</div><div class="upg-pips" data-pip-key="marketInsider"></div></button>
+                        <button id="btnBuyMutationBoost" class="upg-btn"><div class="upg-top"><span class="upg-name">⚡ DNA Boost<span class="lvl-badge" id="lvlMutationBoost">Lv 0</span></span><span class="upg-cost" id="costMutationBoost">8.0K</span></div><div class="upg-desc">+50% mutation multiplier</div><div class="upg-pips" data-pip-key="mutationBoost"></div></button>
+                    </div>
+                    <div class="felt-table prestige-box">
+                        <div class="felt-top-row">
+                            <span>Prestiges: <b id="prestigeCountDisplay" style="color:var(--gold);">0</b></span>
+                            <span id="prestigeBarLabel" class="gold-mono">0 / 100K</span>
+                        </div>
+                        <div class="prestige-track">
+                            <div id="prestigeBarFill" class="prestige-fill"></div>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button id="btnPrestige" class="action-btn" style="flex:1;">⭐ CARCINIZE <span class="sub-val" id="prestige1Gain">Requires 100K</span></button>
+                            <button id="btnPrestige2" class="action-btn teal" style="flex:1;display:none;">⚓ ABYSSAL DIVE</button>
+                            <button id="btnHardReset" class="action-btn ruby">Erase Save</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- Global tooltip element -->
+    <!-- TOASTS & MODALS -->
+    <div id="achievementNotif" class="game-notif"></div>
+    <div id="threatNotif" class="game-notif"></div>
+    <div id="breakingNews"><div class="bn-bar"><span class="bn-badge">📡 CRAB-TV</span><span id="bnHeadline" class="bn-headline"></span></div></div>
+
+    <div id="newGameModal" class="modal-backdrop">
+        <div class="modal-box" style="text-align:center;">
+            <h2 style="font-family:var(--font-display);color:var(--ruby);margin-bottom:8px;">START NEW MACHINE?</h2>
+            <p style="font-size:13px;color:#cbbbc2;margin-bottom:16px;">This permanently erases your saved crabs, barnacles, and upgrades.</p>
+            <div style="display:flex;gap:10px;">
+                <button id="btnNewGameConfirm" class="action-btn ruby" style="flex:1;">ERASE &amp; START</button>
+                <button id="btnNewGameCancel" class="action-btn" style="flex:1;">CANCEL</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="hardResetModal" class="modal-backdrop">
+        <div class="modal-box" style="text-align:center;">
+            <h2 style="font-family:var(--font-display);color:var(--ruby);margin-bottom:8px;">ERASE ALL DATA?</h2>
+            <p style="font-size:13px;color:#cbbbc2;margin-bottom:16px;">All saved progress will be wiped.</p>
+            <div style="display:flex;gap:10px;">
+                <button id="btnHardResetConfirm" class="action-btn ruby" style="flex:1;">WIPE SAVE</button>
+                <button id="btnHardResetCancel" class="action-btn" style="flex:1;">CANCEL</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="achModal" class="modal-backdrop">
+        <div class="modal-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h2 style="font-family:var(--font-display);color:var(--gold);">🏅 Trophy Case</h2>
+                <button id="btnCloseAch" class="drawer-close">✕</button>
+            </div>
+            <div class="ach-grid" id="achModalGrid"></div>
+        </div>
+    </div>
+
+    <div id="offlineModal" class="modal-backdrop">
+        <div class="modal-box" style="text-align:center;">
+            <h2 style="font-family:var(--font-display);color:var(--gold);margin-bottom:10px;">WELCOME BACK</h2>
+            <p id="offlineBody" style="font-size:13px;margin-bottom:16px;"></p>
+            <button id="btnCloseOffline" class="action-btn" style="width:100%;">COLLECT</button>
+        </div>
+    </div>
+
     <div id="gameTooltip"></div>
 
-    <script src="game.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/renderer.js"></script>
+    <script src="js/physics.js"></script>
+    <script src="js/casino.js"></script>
+    <script src="js/game.js"></script>
 </body>
 </html>
