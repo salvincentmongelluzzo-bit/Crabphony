@@ -138,8 +138,20 @@ html, body {
 .menu-bulbs {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     padding: 0 6px;
+}
+
+.menu-barnaby-crest {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 24%;
+    border: 3px solid var(--gold);
+    box-shadow: 0 0 0 3px #422506, 0 12px 28px rgba(0, 0, 0, 0.72), 0 0 24px rgba(245, 203, 92, 0.35);
+    margin: 0 auto 8px;
+    display: block;
 }
 
 .brand-crest {
@@ -602,6 +614,90 @@ body.happy-hour-active .happy-beams { opacity: 1; }
     text-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
     margin-top: 2px;
 }
+
+/* Tasteful, Whisper-Quiet First-Run Coaching Ribbon */
+.first-run-tip {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translate(-50%, -18px);
+    z-index: 65;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: min(640px, 68vw);
+    padding: 5px 10px 5px 8px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, rgba(28, 7, 14, 0.94), rgba(14, 3, 8, 0.96));
+    border: 1.5px solid rgba(245, 203, 92, 0.62);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 16px rgba(245, 203, 92, 0.14);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.32s ease, transform 0.38s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.first-run-tip.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+}
+.first-run-tip.step-advance {
+    animation: tipAdvancePop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes tipAdvancePop {
+    0% { transform: translate(-50%, 0) scale(0.96); border-color: #34d399; }
+    55% { transform: translate(-50%, -2px) scale(1.03); border-color: #fbe296; }
+    100% { transform: translate(-50%, 0) scale(1); }
+}
+.tip-step-badge {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: linear-gradient(135deg, #d9a441, #fbe296);
+    color: #1c070c;
+    flex-shrink: 0;
+}
+.tip-text {
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 600;
+    color: #f8eed8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.tip-dots {
+    display: inline-flex;
+    gap: 3px;
+    flex-shrink: 0;
+}
+.tip-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(255, 245, 220, 0.25);
+}
+.tip-dot.done { background: var(--emerald); }
+.tip-dot.cur { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
+.tip-dismiss {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbbbc2;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.14s, color 0.14s;
+}
+.tip-dismiss:hover { background: rgba(244, 63, 94, 0.75); color: #fff; }
 
 /* Top-right quick controls */
 #roomTopControls {
@@ -1598,17 +1694,17 @@ body.happy-hour-active .happy-beams { opacity: 1; }
     100% { transform: translateX(-100%); }
 }
 
-/* Brass Wall Valve Switches (Centered dead-center in the open valley between both wide tubes!) */
+/* Brass Wall Valve Switches (Compact, centered cleanly in the open valley between both tubes!) */
 .pipe-switches {
     display: flex;
-    gap: 8px;
-    padding: 6px 8px;
-    margin-left: -8px;
-    margin-bottom: 20px;
+    gap: 6px;
+    padding: 5px 7px;
+    margin-left: 10px;
+    margin-bottom: 22px;
     border-radius: 10px;
-    background: linear-gradient(180deg, rgba(28, 7, 13, 0.94), rgba(14, 3, 7, 0.96));
-    border: 1.5px solid rgba(217, 164, 65, 0.56);
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+    background: linear-gradient(180deg, rgba(28, 7, 13, 0.96), rgba(14, 3, 7, 0.98));
+    border: 1.5px solid rgba(217, 164, 65, 0.62);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7);
     position: relative;
     z-index: 45;
 }
@@ -1856,7 +1952,7 @@ body.happy-hour-active .happy-beams { opacity: 1; }
     gap: 9px;
 }
 
-/* Realistic Pinned Handwritten Paper Slips */
+/* Realistic Pinned Handwritten Paper Slips (Real Gravity Pendulum Pivot at Brass Pin!) */
 .cart-note {
     position: relative;
     display: flex;
@@ -1868,23 +1964,20 @@ body.happy-hour-active .happy-beams { opacity: 1; }
     border-radius: 3px;
     color: #2b1d14;
     cursor: pointer;
+    transform-origin: 50% 6px;
     box-shadow: 2px 6px 14px rgba(0, 0, 0, 0.45);
-    transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s;
+    transition: box-shadow 0.2s;
 }
 .cart-note.yellow-slip {
     background: linear-gradient(180deg, #fef6c2 0%, #fae793 100%);
-    transform: rotate(-2.2deg);
 }
 .cart-note.white-slip {
     background: linear-gradient(180deg, #ffffff 0%, #f1ece1 100%);
-    transform: rotate(1.8deg);
 }
 .cart-note:hover {
-    transform: rotate(0deg) translateY(-4px) scale(1.04);
     box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6);
     z-index: 5;
 }
-.cart-note:active { transform: scale(0.97); }
 
 .note-pin {
     position: absolute;
