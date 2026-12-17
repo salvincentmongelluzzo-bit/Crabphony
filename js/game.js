@@ -57,6 +57,61 @@ let ledgerSort = 'yield';
 let roomZoom = 1;
 let barnabySpeechTimer = null;
 
+// Tasteful First-Run Coaching Tips (auto-advances & remembers dismissal)
+const FIRST_RUN_STEPS = [
+    { key: 'spin',     text: 'Pull the red lever (or press Space) to splice a new crab.' },
+    { key: 'interact', text: 'Click water to drop bait, or click crabs for Jazz Combos.' },
+    { key: 'parents',  text: 'Click or drag crabs into the 2 Portholes to steer mutations.' },
+    { key: 'martini',  text: 'Flip 🍸 MARTINI (or drag a crab in), then ring the Bell (+35%)!' },
+    { key: 'explore',  text: 'Crack the glowing Pearl Clam & visit Barnaby for Crab-Jack!' }
+];
+let tutorialStep = 0;
+let tutorialDone = false;
+let tutorialAutoHideTimer = null;
+
+function renderFirstRunTip(animateAdvance = false) {
+    const bar = document.getElementById('firstRunTip');
+    if (!bar) return;
+    if (tutorialDone || tutorialStep >= FIRST_RUN_STEPS.length) {
+        bar.classList.remove('visible');
+        return;
+    }
+    const step = FIRST_RUN_STEPS[tutorialStep];
+    const badge = document.getElementById('tipStepBadge');
+    const txt = document.getElementById('tipText');
+    const dots = document.getElementById('tipDots');
+    if (badge) badge.textContent = `TIP ${tutorialStep + 1}/${FIRST_RUN_STEPS.length}`;
+    if (txt) txt.textContent = step.text;
+    if (dots) {
+        dots.innerHTML = FIRST_RUN_STEPS.map((_, i) =>
+            `<span class="tip-dot ${i < tutorialStep ? 'done' : i === tutorialStep ? 'cur' : ''}"></span>`
+        ).join('');
+    }
+    bar.classList.add('visible');
+    if (animateAdvance) {
+        bar.classList.remove('step-advance');
+        void bar.offsetWidth;
+        bar.classList.add('step-advance');
+    }
+    clearTimeout(tutorialAutoHideTimer);
+    if (tutorialStep === FIRST_RUN_STEPS.length - 1) {
+        tutorialAutoHideTimer = setTimeout(() => {
+            tutorialDone = true;
+            renderFirstRunTip();
+            saveGame();
+        }, 8500);
+    }
+}
+
+function completeTipStep(key) {
+    if (tutorialDone || tutorialStep >= FIRST_RUN_STEPS.length) return;
+    if (FIRST_RUN_STEPS[tutorialStep].key !== key) return;
+    tutorialStep++;
+    if (tutorialStep >= FIRST_RUN_STEPS.length) tutorialDone = true;
+    renderFirstRunTip(true);
+    saveGame();
+}
+
 function barnabySay(text) {
     const el = document.getElementById('barnabySpeech');
     if (!el) return;
@@ -289,19 +344,38 @@ function advanceOrder(type, amt = 1) {
 }
 
 class Food {
-    constructor(x, y) { this.x = x; this.y = y; this.size = 5; this.age = 0; }
+    constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.vx = (Math.random() - 0.5) * 42;
+        this.vy = 28 + Math.random() * 24;
+        this.size = 5;
+        this.age = 0;
+        this.phase = Math.random() * 6.28;
+    }
     update(dt) {
         this.age += dt;
-        if (this.y < canvas.height - 26) this.y += 20 * dt;
+        const sandY = canvas.height - 20 + Math.sin(this.x * 0.035) * 3;
+        if (this.y < sandY) {
+            // Gravity + water drag + gentle reef drift while sinking!
+            this.vy = Math.min(48, this.vy + 72 * dt);
+            this.vx *= Math.pow(0.24, dt);
+            this.x = Math.max(14, Math.min(canvas.width - 14, this.x + (this.vx + Math.sin(this.age * 3.8 + this.phase) * 9) * dt));
+            this.y = Math.min(sandY, this.y + this.vy * dt);
+        }
     }
     draw(ctx) {
         const p = 1 + Math.sin(this.age * 6) * 0.16;
         ctx.save();
-        ctx.fillStyle = '#f5cb5c';
-        ctx.shadowBlur = 8;
+        ctx.fillStyle = '#fbe296';
+        ctx.shadowBlur = 9;
         ctx.shadowColor = '#f5cb5c';
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.size * p, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(this.x - 1.5, this.y - 1.5, 1.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
     }
@@ -322,6 +396,9 @@ class Crab {
         const a = Math.random() * Math.PI * 2;
         this.vx = Math.cos(a) * spd;
         this.vy = Math.sin(a) * spd;
+        this.chuteDrop = false;
+        this.squash = 0;
+        this.squashVel = 0;
         this.isFed = false;
         this.pointValue = CRAB_TIERS[this.color]?.value || 0.2;
         this.wobble = Math.random() * Math.PI * 2;
@@ -386,6 +463,24 @@ class Crab {
             this.x += (pointerX - this.x) * Math.min(1, dt * 18);
             this.y += (pointerY - this.y) * Math.min(1, dt * 18);
             this.wobble += 8 * dt;
+            return;
+        }
+
+        // Elastic squash-and-stretch spring recovery
+        const sqAcc = -110 * this.squash - 9.5 * this.squashVel;
+        this.squashVel += sqAcc * dt;
+        this.squash += this.squashVel * dt;
+
+        // Real gravity plunge + buoyancy deceleration when dropping from the slot chute!
+        if (this.chuteDrop) {
+            this.vy += 320 * dt;
+            this.vy *= Math.pow(0.16, dt);
+            this.y += this.vy * dt;
+            this.x += this.vx * 0.4 * dt;
+            if (this.y > 78 || this.vy < 42) {
+                this.chuteDrop = false;
+                this.squashVel = -3.4; // buoyant elastic rebound!
+            }
             return;
         }
 
@@ -529,12 +624,15 @@ class Crab {
 
         const lookDx = pointerInTank ? (pointerX - this.x) / 140 : undefined;
         const lookDy = pointerInTank ? (pointerY - this.y) / 140 : undefined;
+        const sq = Math.max(-0.26, Math.min(0.32, this.squash || 0));
         drawCrabOnCanvas(ctx, this.x, this.y + Math.sin(this.wobble) * 1.8, this.size, this.color, this.isFed, this.vx < 0, rainbowHue, this.wobble, {
             time: nowMs,
             trait: this.trait,
             element: this.element,
             hopOffset,
             tilt,
+            squashX: 1 + sq,
+            squashY: 1 - sq,
             lookDx: this.vx < 0 && lookDx !== undefined ? -lookDx : lookDx,
             lookDy,
             grabbed: grabbedCrab === this,
@@ -699,12 +797,15 @@ function pullSlotLever(isVipSuperSpin = false) {
         cabEl?.classList.add('jackpot-flash');
         setTimeout(() => { chute?.classList.remove('chute-active'); cabEl?.classList.remove('jackpot-flash'); }, 650);
 
-        // Drop new crab down from chute into tank with a water splash!
+        // Drop new crab down from chute into tank with gravity plunge & elastic splash!
+        completeTipStep('spin');
         const maxPop = 10 + upgrades.tankCapacity.level * 5;
         if (crabs.length < maxPop) {
             const dropX = canvas.width * 0.5 + (Math.random() - 0.5) * 64;
-            const nc = new Crab(dropX, 26, chosenColor, chosenTrait, chosenElem);
-            nc.vy = 92;
+            const nc = new Crab(dropX, 18, chosenColor, chosenTrait, chosenElem);
+            nc.chuteDrop = true;
+            nc.vy = 235;
+            nc.squash = -0.22; // stretched vertically during fall, then squashes in water!
             crabs.push(nc);
             discoveredTiers.add(chosenColor);
             TankRenderer.addWaterSplash(dropX / Math.max(1, canvas.width), 1.35);
@@ -769,6 +870,7 @@ function ringMartiniBell() {
     if (count >= 2) vipChips++;
     martiniStock = [];
     AudioEngine.play('flashSell');
+    completeTipStep('martini');
     barnabySay(`Shaken, not pinched! +${fmtNum(payout)} credits!`);
     if (typeof RoomPhysics !== 'undefined') {
         RoomPhysics.martiniSim.splash(1.35);
@@ -1291,7 +1393,7 @@ function saveGame() {
     Object.keys(ACHIEVEMENTS).forEach(k => { achState[k] = ACHIEVEMENTS[k].unlocked; });
     localStorage.setItem('crabphonySave', JSON.stringify({
         score, goldenBarnacles, globalMultiplier, abyssalPearls, prestigeCount,
-        vipChips, vibeMeter, upgrades, stats,
+        vipChips, vibeMeter, upgrades, stats, tutorialDone,
         discoveredTiers: Array.from(discoveredTiers),
         achievements: achState,
         audioSettings: AudioEngine.getSettings(),
@@ -1363,6 +1465,7 @@ function handleCanvasPointerDown(clientX, clientY) {
     TankRenderer.addWaterSplash(x / Math.max(1, canvas.width), 0.7);
     addVibe(2.5);
     advanceOrder('feed', 1);
+    completeTipStep('interact');
     AudioEngine.play('foodDrop');
 }
 
@@ -1386,6 +1489,7 @@ function handleCanvasPointerUp(clientX, clientY) {
             parentAIdx = idx;
             c.x = canvas.width * 0.35; c.y = canvas.height * 0.35;
             AudioEngine.playCrabNote(getTierIndex(c.color));
+            completeTipStep('parents');
             addFloatText(canvas.width * 0.32, 42, `🧬 PARENT A: ${c.getFullName()}`, '#7dd3fc', true);
             renderParentPortholes();
         }
@@ -1397,6 +1501,7 @@ function handleCanvasPointerUp(clientX, clientY) {
             parentBIdx = idx;
             c.x = canvas.width * 0.65; c.y = canvas.height * 0.35;
             AudioEngine.playCrabNote(getTierIndex(c.color));
+            completeTipStep('parents');
             addFloatText(canvas.width * 0.68, 42, `🧬 PARENT B: ${c.getFullName()}`, '#7dd3fc', true);
             renderParentPortholes();
         }
@@ -1419,11 +1524,13 @@ function handleCanvasPointerUp(clientX, clientY) {
 
     if (!dragMoved) {
         c.happyTimer = 0.75;
+        c.squash = 0.24;
         stats.pets++;
         petCombo = Math.min(8, petCombo + 1);
         petComboTimer = 2.4;
         addVibe(6 + petCombo);
         advanceOrder('pet', 1);
+        completeTipStep('interact');
         AudioEngine.playCrabNote(Math.min(14, getTierIndex(c.color) + petCombo - 1));
         const comboMult = 1 + (petCombo - 1) * 0.25;
         const tip = Math.max(2, market.getPrice(c.color) * getActiveIncomeMultiplier() * 3 * comboMult);
@@ -1523,11 +1630,26 @@ function loop(nowMs) {
     });
 
     for (const f of foods) { f.update(dt); f.draw(ctx); }
+    TankRenderer.drawSeabedShadows(ctx, canvas.width, canvas.height, crabs);
     const highest = getHighestOwnedTier();
     for (const c of crabs) { c.update(dt, nowMs, highest); c.draw(ctx, nowMs, highest); }
 
     coins = coins.filter(cn => {
-        cn.life += dt; cn.x += cn.vx * dt; cn.y += cn.vy * dt; cn.vy += 260 * dt; cn.spin += 11 * dt;
+        cn.life += dt;
+        cn.x += cn.vx * dt;
+        cn.y += cn.vy * dt;
+        cn.vy += 320 * dt;
+        cn.spin += 11 * dt;
+        // Real gravity bounce off the contoured sandy seabed!
+        const floorY = canvas.height - 22 + Math.sin(cn.x * 0.035) * 3;
+        if (cn.y > floorY && cn.vy > 0) {
+            cn.y = floorY;
+            cn.vy = -cn.vy * 0.52;
+            cn.vx *= 0.78;
+            if (Math.abs(cn.vy) > 45 && particles.length < 90) {
+                spawnParticles(cn.x, floorY + 2, '#e3b56e', 2, false);
+            }
+        }
         ctx.save();
         ctx.translate(cn.x, cn.y);
         ctx.globalAlpha = Math.max(0, 1 - cn.life / cn.maxLife);
@@ -1622,6 +1744,7 @@ function launchEngine(isNewGame) {
     if (isNewGame || !savedData) {
         score = 85; goldenBarnacles = 0; abyssalPearls = 0; prestigeCount = 0;
         globalMultiplier = 1; vipChips = 3; vibeMeter = 0; happyHourRemaining = 0;
+        tutorialStep = 0; tutorialDone = false;
         discoveredTiers = new Set(['#ff4d4d', '#4da6ff', '#4dff4d']);
         Object.keys(upgrades).forEach(k => upgrades[k].level = 0);
         Object.keys(ACHIEVEMENTS).forEach(k => ACHIEVEMENTS[k].unlocked = false);
@@ -1639,6 +1762,8 @@ function launchEngine(isNewGame) {
         abyssalPearls = Number(savedData.abyssalPearls) || 0;
         prestigeCount = Number(savedData.prestigeCount) || 0;
         vipChips = savedData.vipChips !== undefined ? Number(savedData.vipChips) : 3;
+        tutorialDone = savedData.tutorialDone !== undefined ? !!savedData.tutorialDone : true;
+        tutorialStep = tutorialDone ? FIRST_RUN_STEPS.length : 0;
         recomputeGlobalMultiplier();
         Object.keys(upgrades).forEach(k => { upgrades[k].level = (savedData.upgrades?.[k]?.level) || 0; });
         if (savedData.achievements) Object.keys(savedData.achievements).forEach(k => { if (ACHIEVEMENTS[k]) ACHIEVEMENTS[k].unlocked = !!savedData.achievements[k]; });
@@ -1650,6 +1775,7 @@ function launchEngine(isNewGame) {
     renderAchievementsModal();
     renderDefaultReels();
     renderWallTv();
+    renderFirstRunTip();
     updateUI(true);
     setTimeout(() => barnabySay('Pull the lever or spin with Space, boss!'), 700);
     lastFrameTime = performance.now();
@@ -1750,10 +1876,10 @@ function wireUIEvents() {
     }, { passive: true });
 
     document.getElementById('parentSlotA')?.addEventListener('click', () => {
-        if (crabs.length > 0) { parentAIdx = (parentAIdx + 1) % crabs.length; renderParentPortholes(); }
+        if (crabs.length > 0) { parentAIdx = (parentAIdx + 1) % crabs.length; renderParentPortholes(); completeTipStep('parents'); }
     });
     document.getElementById('parentSlotB')?.addEventListener('click', () => {
-        if (crabs.length > 0) { parentBIdx = (parentBIdx + 1) % crabs.length; renderParentPortholes(); }
+        if (crabs.length > 0) { parentBIdx = (parentBIdx + 1) % crabs.length; renderParentPortholes(); completeTipStep('parents'); }
     });
 
     document.getElementById('btnToggleLedger')?.addEventListener('click', () => {
@@ -1761,6 +1887,17 @@ function wireUIEvents() {
         const b = document.getElementById('btnToggleLedger');
         d.classList.toggle('collapsed');
         b.textContent = d.classList.contains('collapsed') ? '▶' : '◀';
+        if (!d.classList.contains('collapsed')) completeTipStep('parents');
+    });
+
+    document.getElementById('btnDismissTips')?.addEventListener('click', () => {
+        tutorialDone = true;
+        renderFirstRunTip();
+        saveGame();
+    });
+    document.getElementById('btnQuickGuide')?.addEventListener('click', () => {
+        saveGame();
+        window.location.href = 'howtoplay.html';
     });
     ['filterColor', 'filterTrait', 'filterElem'].forEach(id => document.getElementById(id)?.addEventListener('change', renderLedger));
 

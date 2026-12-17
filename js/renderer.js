@@ -49,6 +49,7 @@ function drawCrabOnCanvas(ctx, cx, cy, size, color, isFed, facingLeft, rainbowHu
     ctx.translate(cx, cy);
     if (opts.hopOffset) ctx.translate(0, opts.hopOffset);
     if (opts.tilt) ctx.rotate(opts.tilt);
+    if (opts.squashX || opts.squashY) ctx.scale(opts.squashX || 1, opts.squashY || 1);
     if (facingLeft) ctx.scale(-1, 1);
 
     // 1. Elemental Aura (back layer)
@@ -1294,8 +1295,27 @@ const TankRenderer = (() => {
         ctx.restore();
     }
 
+    function drawSeabedShadows(ctx, w, h, crabList) {
+        if (!crabList || crabList.length === 0) return;
+        ctx.save();
+        for (const c of crabList) {
+            const sandY = h - 18 + Math.sin(c.x * 0.035) * 3;
+            const heightAbove = Math.max(0, sandY - c.y);
+            const closeness = Math.max(0, 1 - heightAbove / (h * 0.78));
+            if (closeness <= 0.04) continue;
+            const rx = c.size * (0.55 + (1 - closeness) * 0.65);
+            const ry = Math.max(2.5, c.size * 0.16 * (0.65 + closeness * 0.45));
+            ctx.fillStyle = `rgba(38, 22, 8, ${(0.08 + closeness * 0.28).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.ellipse(c.x, sandY, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+
     return {
         drawTankBackdrop,
+        drawSeabedShadows,
         drawTankGlassOverlay,
         drawMartiniGlass,
         drawFluteGlass,

@@ -618,6 +618,41 @@ const RoomPhysics = (() => {
     }
 
     // ----------------------------------------------------------
+    //  HANGING PAPER SLIP GRAVITY PENDULUMS (BAR CART FORMS)
+    // ----------------------------------------------------------
+    class PaperPendulum {
+        constructor(elId, restDeg = 0) {
+            this.elId = elId;
+            this.restAngle = restDeg * Math.PI / 180;
+            this.angle = this.restAngle;
+            this.vel = 0;
+            this.hoverLift = 0;
+        }
+        kick(impulse) {
+            this.vel += impulse;
+        }
+        update(dt, nowSec) {
+            const cDt = Math.min(0.032, dt);
+            const gOverL = 34;
+            const damping = 3.6;
+            const breeze = Math.sin(nowSec * 1.4 + this.restAngle * 10) * 0.14;
+            const acc = -gOverL * Math.sin(this.angle - this.restAngle) - damping * this.vel + breeze;
+            this.vel += acc * cDt;
+            this.angle += this.vel * cDt;
+            this.angle = Math.max(-0.34, Math.min(0.34, this.angle));
+            const el = document.getElementById(this.elId);
+            if (el) {
+                const deg = (this.angle * 57.3).toFixed(2);
+                const lift = this.hoverLift > 0 ? ` translateY(-3px) scale(1.03)` : '';
+                el.style.transform = `rotate(${deg}deg)${lift}`;
+            }
+        }
+    }
+
+    const slipUpgrades = new PaperPendulum('btnOpenUpgrades', -2.0);
+    const slipPrestige = new PaperPendulum('btnOpenPrestige', 1.8);
+
+    // ----------------------------------------------------------
     //  INSTANCES & WIRING
     // ----------------------------------------------------------
     const martiniRope = new VerletTube(16, {
@@ -685,12 +720,28 @@ const RoomPhysics = (() => {
 
         wireGlassDrag('martiniDropZone', martiniSim, martiniRope);
         wireGlassDrag('fluteZone', fluteSim, fluteRope);
+
+        const wireSlip = (slip) => {
+            const el = document.getElementById(slip.elId);
+            if (!el) return;
+            el.addEventListener('mouseenter', (e) => {
+                slip.hoverLift = 1;
+                const r = el.getBoundingClientRect();
+                const side = e.clientX < r.left + r.width * 0.5 ? 1 : -1;
+                slip.kick(side * 1.65);
+            });
+            el.addEventListener('mouseleave', () => { slip.hoverLift = 0; });
+        };
+        wireSlip(slipUpgrades);
+        wireSlip(slipPrestige);
     }
 
     function updateAndDraw(dt, nowSec, opts = {}) {
         const nowMs = nowSec * 1000;
         martiniSim.update(dt);
         fluteSim.update(dt);
+        slipUpgrades.update(dt, nowSec);
+        slipPrestige.update(dt, nowSec);
 
         const mz = document.getElementById('martiniDropZone');
         if (mz) {
@@ -729,14 +780,14 @@ const RoomPhysics = (() => {
         fluteRope.active = !!opts.flutePipeOn;
 
         if (mr && mr.width > 0) {
-            const topX = mr.left + mr.width * 0.5 - martiniSim.offsetX * 0.92;
+            const topX = mr.left + mr.width * 0.5 - 20 - martiniSim.offsetX * 0.92;
             martiniRope.setAnchors(topX, 0, mr.left + mr.width * 0.5, mr.top + 20);
             martiniRope.update(dt, nowSec);
             martiniRope.draw(fxCtx, nowSec, nowMs);
         }
 
         if (fr && fr.width > 0) {
-            const topX = fr.left + fr.width * 0.5 - fluteSim.offsetX * 0.92;
+            const topX = fr.left + fr.width * 0.5 + 18 - fluteSim.offsetX * 0.92;
             fluteRope.setAnchors(topX, 0, fr.left + fr.width * 0.5, fr.top + 14);
             fluteRope.update(dt, nowSec);
             fluteRope.draw(fxCtx, nowSec, nowMs);
@@ -838,6 +889,8 @@ const RoomPhysics = (() => {
         joltRopes() {
             martiniRope.impulse((Math.random() - 0.5) * 22, 12, 0.55);
             fluteRope.impulse((Math.random() - 0.5) * 22, 12, 0.55);
+            slipUpgrades.kick((Math.random() < 0.5 ? -1 : 1) * 2.4);
+            slipPrestige.kick((Math.random() < 0.5 ? -1 : 1) * 2.4);
         }
     };
 })();
