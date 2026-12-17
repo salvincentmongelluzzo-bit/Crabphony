@@ -3,175 +3,238 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About | Crabphony</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Lore &amp; Chronicles | Crabphony</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/lounge.css">
     <style>
-        body {
-            background-image: url('background.gif');
-            background-size: cover;
-            background-attachment: fixed;
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+        html, body {
+            overflow-y: auto;
+            height: auto;
             min-height: 100vh;
-            overflow: hidden; 
         }
-
-        .page-content {
-            background: rgba(10, 20, 30, 0.96);
-            border: 2px solid #4da6ff;
-            border-radius: 12px;
-            padding: 15px 30px;
-            width: 95vw;
-            max-width: 1400px;
-            height: 95vh;
+        body {
             display: flex;
-            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 36px 18px 54px;
+        }
+        .lore-shell {
+            width: min(980px, 95vw);
+            background: linear-gradient(180deg, rgba(64, 10, 24, 0.96) 0%, rgba(20, 4, 10, 0.98) 100%);
+            border: 3px solid var(--gold);
+            border-radius: 24px;
+            padding: 30px 34px 34px;
+            box-shadow: 0 34px 100px rgba(0, 0, 0, 0.9), 0 0 0 2px #583509, inset 0 0 36px rgba(245, 203, 92, 0.12);
+            animation: cardPopIn 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+        }
+        .lore-header {
+            display: flex;
+            justify-content: space-between;
             align-items: center;
-            box-shadow: 0 0 30px rgba(0,0,0,0.9);
-            color: #ffffff;
-            box-sizing: border-box;
+            gap: 16px;
+            padding-bottom: 18px;
+            margin-bottom: 22px;
+            border-bottom: 1.5px solid rgba(245, 203, 92, 0.3);
+            flex-wrap: wrap;
         }
-        
-        .intro-text {
-            font-weight: bold;
-            font-size: 1em;
+        .lore-kicker {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 3.5px;
+            color: var(--gold);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .lore-h1 {
+            font-family: var(--font-ornate);
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(180deg, #fffbe8 0%, #f5cb5c 68%, #c98c24 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1;
+        }
+        .lore-nav { display: flex; gap: 8px; }
+
+        .chronicle-spread {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 760px) { .chronicle-spread { grid-template-columns: 1fr; } }
+
+        .folio-page {
+            background: linear-gradient(180deg, rgba(251, 244, 228, 0.97), rgba(242, 231, 207, 0.96));
+            color: #261610;
+            border-radius: 12px;
+            padding: 22px 24px;
+            border: 2px solid #b77e1d;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 0 28px rgba(139, 98, 65, 0.18);
+        }
+        .chapter-num {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 2.5px;
+            color: #8c5a2b;
+            margin-bottom: 2px;
+        }
+        .folio-page h2 {
+            font-family: var(--font-editorial);
+            font-style: italic;
+            font-size: 21px;
+            color: #6b0a1c;
             margin-bottom: 10px;
-            text-align: center;
-            color: #4da6ff;
+            padding-bottom: 6px;
+            border-bottom: 1.5px double rgba(107, 10, 28, 0.3);
         }
+        .folio-page p {
+            font-size: 13px;
+            line-height: 1.66;
+            color: #362218;
+            margin-bottom: 14px;
+        }
+        .folio-page p:last-child { margin-bottom: 0; }
+        .folio-page b { color: #6b0a1c; }
 
-        /* The scrollable "Box" for the story */
-        .book-container {
+        .barnaby-dossier {
             display: flex;
-            width: 100%;
-            flex-grow: 1;
-            gap: 0;
-            border-top: 1px solid rgba(77, 166, 255, 0.3);
-            border-bottom: 1px solid rgba(77, 166, 255, 0.3);
-            padding: 15px 0;
-            margin: 5px 0;
-            
-            /* SCROLLING LOGIC */
-            overflow-y: auto; 
-            overflow-x: hidden;
+            align-items: center;
+            gap: 20px;
+            padding: 18px 22px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(22, 5, 11, 0.86), rgba(45, 10, 22, 0.78));
+            border: 1.5px solid rgba(245, 203, 92, 0.45);
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+        .dossier-portrait {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            object-fit: cover;
+            object-position: center 24%;
+            border: 3px solid var(--gold);
+            box-shadow: 0 0 0 4px #422506, 0 12px 28px rgba(0, 0, 0, 0.72);
+            flex-shrink: 0;
+        }
+        .dossier-body { flex: 1; min-width: 220px; }
+        .dossier-title {
+            font-family: var(--font-display);
+            font-size: 16px;
+            color: var(--brass-bright);
+            margin-bottom: 5px;
+        }
+        .dossier-body p {
+            font-size: 12.8px;
+            line-height: 1.6;
+            color: #e2d1d9;
         }
 
-        /* Custom Scrollbar Styling */
-        .book-container::-webkit-scrollbar {
-            width: 8px;
-        }
-        .book-container::-webkit-scrollbar-track {
-            background: rgba(10, 20, 30, 0.5);
-            border-radius: 10px;
-        }
-        .book-container::-webkit-scrollbar-thumb {
-            background: #4da6ff;
-            border-radius: 10px;
-            border: 2px solid rgba(10, 20, 30, 1);
-        }
-        .book-container::-webkit-scrollbar-thumb:hover {
-            background: #ffcc00; /* Turns gold on hover to match your accents */
-        }
-
-        .page {
-            flex: 1;
-            text-align: left;
-            padding: 0 30px;
-            box-sizing: border-box;
+        .spectrum-ribbon {
             display: flex;
-            flex-direction: column;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin-bottom: 22px;
+        }
+        .tier-pill {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 99px;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.16);
         }
 
-        .page.left {
-            border-right: 2px solid rgba(77, 166, 255, 0.2);
-            position: relative;
+        .lore-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-top: 16px;
+            border-top: 1px solid rgba(245, 203, 92, 0.25);
         }
-
-        /* Spine Motif */
-        .page.left::after {
-            content: "";
-            position: absolute;
-            top: 10px;
-            bottom: 10px;
-            right: 2px;
-            width: 20px;
-            background-image: 
-                radial-gradient(circle, rgba(255,204,0,0.4) 1px, transparent 1px),
-                radial-gradient(circle, rgba(255,204,0,0.4) 1px, transparent 1px);
-            background-position: center top, center bottom;
-            background-repeat: no-repeat;
-            opacity: 0.5;
-        }
-
-        .book-container h3 {
-            color: #4da6ff;
-            font-size: 1.1em;
-            margin-top: 0;
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .book-container p {
-            line-height: 1.4;
-            margin-bottom: 15px;
-            font-size: 0.95em;
-            font-weight: normal;
-            text-align: justify;
-        }
-
-        .credits-text {
-            font-weight: bold;
-            font-size: 1em;
-            color: #ffcc00;
-            margin-top: 10px;
-        }
-
-        button {
-            margin-top: 10px;
-            width: 200px;
-            cursor: pointer;
-            padding: 8px;
-            font-size: 0.9em;
+        .creator-sig {
+            font-family: var(--font-editorial);
+            font-style: italic;
+            font-size: 14px;
+            color: var(--gold);
         }
     </style>
 </head>
 <body>
-    
-    <div class="page-content">
-        <img src="crabphony.png" alt="Crabphony" style="max-height: 60px; margin-bottom: 5px;">
-        
-        <h2 style="font-weight: bold; font-size: 1.4em; margin: 0; text-transform: uppercase; letter-spacing: 1.5px;">About The Game</h2>
-        <p class="intro-text">Crabphony was developed as an incremental genetic simulation game.</p>
-        
-        <div class="book-container">
-            <div class="page left">
-                <h3>The Abyssal Genesis</h3>
-                <p>In the darkest, high pressure trenches of the ocean floor, long after the surface world forgot what it meant to genuinely evolve, the Crabphony Project was initialized. You are the Architect. Your canvas is the abyss, and your medium is pure genetics.</p>
-                <p>It started with a simple, unassailable hypothesis: nature's ultimate, inevitable form is the crab. Everything eventually evolves into one. But natural selection is far too slow; it requires millions of years to achieve perfection. With the construction of the deep sea Tank and the activation of the first automated pelleted nutrient systems, that timeline was compressed from eons into hours.</p>
-
-                <h3>The Chromatic Ascent</h3>
-                <p>The first inhabitants were the Reds hardy, simple, and foundational. But they were only a baseline. Through the relentless, humming computational power of the Genetics Lab, the DNA sequences were cracked and rewritten. Red gave way to the engineered Blue, which mutated into the luminescent Green.</p>
-                
-                <p>As the population swelled, the Harvester was brought online. It is a cold, mathematical necessity. To fund further tank expansions and power the lab, the lesser tiers have to be selectively gathered and converted into raw, usable energy points.</p>
+    <main class="lore-shell">
+        <div class="lore-header">
+            <div>
+                <div class="lore-kicker">THE ABYSSAL ARCHIVES · EST. VELVET REEF</div>
+                <h1 class="lore-h1">The Chronicles of Crabphony</h1>
             </div>
-
-            <div class="page right">
-                <p>With every harvest, the mutations grow more volatile and exponentially more valuable. Pink, Orange, Purple, Yellow, White, and Cyan each successive generation glows brighter against the dark ocean backdrop, rewriting the rules of biology. The ultimate goal of the lab is the manifestation of the Rainbow anomaly, a creature of shifting, prismatic light and totally unstable DNA, producing passive energy at a rate the baseline Reds could never fathom.</p>
-
-                <h3>The Great Carcinization</h3>
-                <p>But evolution is not a straight line; it is a cycle. As the Tank's energy grid maxes out, approaching the critical mass of 100,000 points, reality itself begins to fracture under the sheer weight of such concentrated genetic perfection.</p>
-                <p>This is the event horizon. This is Carcinization. By initiating this protocol, you intentionally collapse the current timeline. The crabs, the lab upgrades, and the automated feeders all are compressed by immense pressure into a singular, indestructible singularity: <span style="color: #ffcc00; font-weight: bold;">The Golden Barnacle</span>.</p>
-                <p>Each Golden Barnacle carries the biological memory of the collapsed timeline, permanently altering the physics of the next universe and granting a massive, permanent multiplier to all future energy yields. And so, the tank is empty once more, waiting for the first two Red crabs to drift down into the dark. Faster, stronger, and ever closer to the perfect, ultimate Crabphony.</p>
+            <div class="lore-nav">
+                <button class="menu-btn" onclick="window.location.href='howtoplay.html'">📖 Player's Guide</button>
+                <button class="action-btn" onclick="window.location.href='index.html'">◀ Return to Casino</button>
             </div>
         </div>
 
-        <p class="credits-text">Created by Sal Mongelluzzo.</p>
+        <div class="chronicle-spread">
+            <article class="folio-page">
+                <div class="chapter-num">CHAPTER I</div>
+                <h2>The Abyssal Genesis</h2>
+                <p>In the darkest, high-pressure trenches of the ocean floor—long after the surface world forgot what it meant to genuinely evolve—the <b>Crabphony Project</b> was initialized. You are the Architect and Proprietor: your canvas is the abyssal aquarium, and your medium is pure genetics.</p>
+                <p>It began with a simple, unassailable hypothesis: nature's ultimate, inevitable form is the crab. Everything eventually evolves into one. Yet natural selection is far too slow. By fusing a brass Las Vegas breeding cabinet directly into a pressurized deep-sea tank, eons of evolution were compressed into crisp jazz-lit hours.</p>
 
-        <button onclick="window.location.href='index.html'">BACK TO MENU</button>
-    </div>
+                <div class="chapter-num" style="margin-top:16px;">CHAPTER II</div>
+                <h2>The Chromatic Ascent</h2>
+                <p>The first inhabitants were the <b>Reds</b>—hardy, rhythmic, and foundational. Through the humming brass reels and the Genetics Lab, DNA sequences cracked open: Red gave way to engineered <b>Blue</b>, luminescent <b>Green</b>, <b>Pink</b>, <b>Orange</b>, <b>Purple</b>, <b>Yellow</b>, <b>White</b>, and radiant <b>Cyan</b>.</p>
+            </article>
 
+            <article class="folio-page">
+                <div class="chapter-num">CHAPTER III</div>
+                <h2>Beyond the Spectrum</h2>
+                <p>To keep the reef expanding, the pneumatic <b>Martini Siphon</b> was brought online—gathering lesser tiers through ceiling glass tubes into chilled crystal for high-roller payouts. With every cycle, mutations grew more volatile: Spiny crests, gilded King Claws, royal ruby crowns, bioluminescent tendrils, and crackling elemental auras.</p>
+                <p>Beyond Cyan lies the unstable <b>Rainbow</b> anomaly—and beyond Rainbow lie the legendary Velvet Tiers whispered across CRAB-TV: <b>Gilded, Jade, Crimson, Void,</b> and the star-forged <b>Cosmic</b> crab.</p>
+
+                <div class="chapter-num" style="margin-top:16px;">CHAPTER IV</div>
+                <h2>The Great Carcinization</h2>
+                <p>Evolution is not a line; it is a cycle. At <b>100,000 Credits</b>, reality fractures under concentrated genetic perfection. Initiating <b>Carcinization</b> collapses the entire timeline into a single indestructible relic—<b>The Golden Barnacle</b>—permanently multiplying every future universe. After three cycles, the trench opens further still to reveal the mythic <b>Abyssal Pearl</b>.</p>
+            </article>
+        </div>
+
+        <section class="barnaby-dossier">
+            <img src="assets/barnaby.png?v=8" alt="Barnaby the Pit Boss" class="dossier-portrait">
+            <div class="dossier-body">
+                <div class="dossier-title">Barnaby — Proprietor, Pit Boss &amp; Head Mixologist</div>
+                <p>Nobody remembers whether Barnaby built the Lucky Crab Casino around the Breeding Slots or dragged the Breeding Slots into his speakeasy. Dressed in tailored oxblood velvet, an antique-gold bowtie, and his signature monocle, Barnaby deals ruthless <b>Crab-Jack (21)</b>, shakes reef-altering cocktails, and watches every rare splice with a gleaming grin.</p>
+            </div>
+        </section>
+
+        <div class="spectrum-ribbon" aria-label="15 Chromatic Crab Tiers">
+            <span class="tier-pill" style="color:#ff4d4d;">Red</span>
+            <span class="tier-pill" style="color:#4da6ff;">Blue</span>
+            <span class="tier-pill" style="color:#4dff4d;">Green</span>
+            <span class="tier-pill" style="color:#ff66b3;">Pink</span>
+            <span class="tier-pill" style="color:#ffa500;">Orange</span>
+            <span class="tier-pill" style="color:#c084fc;">Purple</span>
+            <span class="tier-pill" style="color:#fde047;">Yellow</span>
+            <span class="tier-pill" style="color:#f8fafc;">White</span>
+            <span class="tier-pill" style="color:#22d3ee;">Cyan</span>
+            <span class="tier-pill" style="color:#f5cb5c;">Rainbow</span>
+            <span class="tier-pill" style="color:#fbbf24;">Gilded</span>
+            <span class="tier-pill" style="color:#34d399;">Jade</span>
+            <span class="tier-pill" style="color:#fb7185;">Crimson</span>
+            <span class="tier-pill" style="color:#a78bfa;">Void</span>
+            <span class="tier-pill" style="color:#e879f9;">Cosmic</span>
+        </div>
+
+        <div class="lore-footer">
+            <span class="creator-sig">Created by Sal Mongelluzzo · Velvet Reef Grand Casino</span>
+            <button class="action-btn" onclick="window.location.href='index.html'">🎰 Return to the Tank</button>
+        </div>
+    </main>
 </body>
 </html>

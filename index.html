@@ -26,6 +26,7 @@
                 <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
                 <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
             </div>
+            <img src="assets/barnaby.png?v=8" alt="Barnaby" class="menu-barnaby-crest">
             <h1 class="brand-crest">CRABPHONY</h1>
             <div class="brand-sub">BREEDING SLOTS &amp; VELVET CASINO</div>
             <p class="menu-tagline">Pull the brass lever to splice Color × Mutation × Element crabs, watch casino chips stream from your tank into Credits, slosh crystal cocktails, and beat Barnaby at Crab-Jack.</p>
@@ -89,6 +90,14 @@
             <div class="neon-sub">CASINO</div>
         </div>
 
+        <!-- Tasteful First-Run Coaching Tip Ribbon (Auto-advances & dismissible) -->
+        <div id="firstRunTip" class="first-run-tip" role="status" aria-live="polite">
+            <span class="tip-step-badge" id="tipStepBadge">TIP 1/5</span>
+            <span class="tip-text" id="tipText">Pull the red lever (or press Space) to splice a new crab.</span>
+            <span class="tip-dots" id="tipDots"></span>
+            <button class="tip-dismiss" id="btnDismissTips" type="button" title="Dismiss starter tips">✕</button>
+        </div>
+
         <!-- Sleek Minimalist Top-Right Utility Dock -->
         <div id="roomTopControls">
             <span class="room-pill stat-pill" title="VIP Lounge Chips">🎟️ <span id="topChipCount">3</span></span>
@@ -97,6 +106,7 @@
             <button id="btnToggleMusic" class="room-pill icon-pill active" title="Toggle Jazz Music">🎷</button>
             <button id="btnToggleSfx" class="room-pill icon-pill active" title="Toggle Sound FX">🔊</button>
             <button id="btnOpenAch" class="room-pill" title="Trophy Case">🏅 <span id="achCountBadge">0/14</span></button>
+            <button id="btnQuickGuide" class="room-pill icon-pill" title="Player's Guide">?</button>
             <button id="btnBackToMenu" class="room-pill icon-pill" title="Main Menu">☰</button>
         </div>
 

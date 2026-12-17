@@ -3,39 +3,286 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>How To Play | Crabphony</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Player's Guide | Crabphony</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/lounge.css">
     <style>
-        /* Specific styling for text pages */
-        .page-content {
-            background: rgba(10, 20, 30, 0.95);
-            border: 2px solid #4da6ff;
-            border-radius: 8px;
-            padding: 40px;
-            max-width: 800px;
-            margin: 50px auto;
-            text-align: center;
-            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+        html, body {
+            overflow-y: auto;
+            height: auto;
+            min-height: 100vh;
         }
-        .page-content p { line-height: 1.6; }
+        body {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 36px 18px 54px;
+        }
+        .guide-shell {
+            width: min(980px, 95vw);
+            background: linear-gradient(180deg, rgba(64, 10, 24, 0.96) 0%, rgba(22, 4, 10, 0.98) 100%);
+            border: 3px solid var(--gold);
+            border-radius: 24px;
+            padding: 30px 32px 34px;
+            box-shadow: 0 34px 100px rgba(0, 0, 0, 0.9), 0 0 0 2px #583509, inset 0 0 36px rgba(245, 203, 92, 0.12);
+            position: relative;
+            animation: cardPopIn 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+        }
+        .guide-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1.5px solid rgba(245, 203, 92, 0.3);
+            flex-wrap: wrap;
+        }
+        .guide-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .guide-avatar {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            object-fit: cover;
+            object-position: center 25%;
+            border: 2.5px solid var(--gold);
+            box-shadow: 0 0 0 3px #422506, 0 8px 20px rgba(0, 0, 0, 0.65);
+        }
+        .guide-kicker {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 3px;
+            color: var(--gold);
+            font-weight: 700;
+        }
+        .guide-h1 {
+            font-family: var(--font-ornate);
+            font-size: 30px;
+            font-weight: 900;
+            background: linear-gradient(180deg, #fffbe8 0%, #f5cb5c 68%, #c98c24 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1;
+        }
+        .guide-nav {
+            display: flex;
+            gap: 8px;
+        }
+        .guide-intro {
+            font-size: 14px;
+            line-height: 1.65;
+            color: #eadbe1;
+            margin-bottom: 22px;
+            max-width: 76ch;
+        }
+        .guide-intro b { color: var(--brass-bright); }
+
+        .loop-banner {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 740px) { .loop-banner { grid-template-columns: repeat(2, 1fr); } }
+        .loop-step {
+            background: rgba(10, 3, 6, 0.56);
+            border: 1.5px solid rgba(245, 203, 92, 0.38);
+            border-radius: 14px;
+            padding: 12px 13px;
+            position: relative;
+        }
+        .loop-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #d9a441, #fbe296);
+            color: #1c070c;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+        .loop-step h4 {
+            font-family: var(--font-display);
+            font-size: 13px;
+            color: var(--brass-bright);
+            margin-bottom: 3px;
+        }
+        .loop-step p {
+            font-size: 11.5px;
+            line-height: 1.45;
+            color: #d7c4cc;
+        }
+
+        .guide-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .guide-card {
+            background: linear-gradient(180deg, rgba(20, 5, 11, 0.78), rgba(10, 2, 6, 0.88));
+            border: 1.5px solid rgba(245, 203, 92, 0.32);
+            border-radius: 15px;
+            padding: 16px 18px;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.16s;
+        }
+        .guide-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--gold);
+        }
+        .guide-card h3 {
+            font-family: var(--font-display);
+            font-size: 14.5px;
+            color: var(--gold);
+            margin-bottom: 7px;
+            letter-spacing: 0.4px;
+        }
+        .guide-card p {
+            font-size: 12.5px;
+            line-height: 1.58;
+            color: #dfd0d7;
+        }
+        .guide-card b { color: #fff6dc; }
+
+        .controls-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: rgba(10, 24, 34, 0.65);
+            border: 1.5px solid rgba(56, 189, 248, 0.35);
+            margin-bottom: 24px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .ctrl-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            color: #e2e8f0;
+        }
+        .kbd {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: #1e293b;
+            border: 1px solid var(--gold);
+            color: var(--brass-bright);
+        }
+
+        .guide-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-top: 16px;
+            border-top: 1px solid rgba(245, 203, 92, 0.25);
+        }
+        .barnaby-quote {
+            font-family: var(--font-editorial);
+            font-style: italic;
+            font-size: 13.5px;
+            color: var(--brass-bright);
+        }
     </style>
 </head>
-<body style="background-image: url('background.gif'); background-size: cover;">
-    
-    <div class="page-content">
-        <img src="crabphony.png" alt="Crabphony" style="max-width: 300px; margin-bottom: 20px;">
-        <h2>How To Play</h2>
-        
-        <p>Welcome to Crabphony. Your goal is to selectively breed crabs to unlock rare genetic mutations.</p>
-        <p>1. Buy tank space and import base Red Crabs.<br>
-           2. Feed your crabs to trigger the breeding cycle.<br>
-           3. Harvest lower tier crabs to earn points.<br>
-           4. Upgrade your genetics lab to increase mutation chances.</p>
-           
-        <p style="color: #ffcc00; margin-top: 20px;">Carcinize at 100,000 points to reset the timeline with a permanent multiplier.</p>
+<body>
+    <main class="guide-shell">
+        <div class="guide-topbar">
+            <div class="guide-brand">
+                <img src="assets/barnaby.png?v=8" alt="Dealer Barnaby" class="guide-avatar">
+                <div>
+                    <div class="guide-kicker">VELVET REEF CASINO · HANDBOOK</div>
+                    <h1 class="guide-h1">How To Play Crabphony</h1>
+                </div>
+            </div>
+            <div class="guide-nav">
+                <button class="menu-btn" onclick="window.location.href='about.html'">🦀 Read Lore</button>
+                <button class="action-btn" onclick="window.location.href='index.html'">◀ Return to Casino</button>
+            </div>
+        </div>
 
-        <button onclick="window.location.href='/'" style="max-width: 200px; margin-top: 30px;">BACK TO MENU</button>
-    </div>
+        <p class="guide-intro">
+            Welcome to the <b>Velvet Reef Grand Casino</b>. Every crab swimming inside your Breeding Slots aquarium automatically pops gleaming <b>casino poker chips</b> that stream straight up into your <b>CREDITS</b> counter. Splice rare <b>Color × Mutation × Element</b> lineages, vacuum extra crabs into your crystal Martini glass for a <b>+35% payout bonus</b>, and challenge Barnaby at <b>Crab-Jack</b>.
+        </p>
 
+        <div class="loop-banner">
+            <div class="loop-step">
+                <div class="loop-num">1</div>
+                <h4>Pull &amp; Splice</h4>
+                <p>Pull the red lever (or hit <b>Space</b>) to roll <b>Color × Mutation × Element</b> and splash a new crab into your tank.</p>
+            </div>
+            <div class="loop-step">
+                <div class="loop-num">2</div>
+                <h4>Pair Parents</h4>
+                <p>Click or <b>drag crabs directly into the 2 Portholes</b> to steer higher chromatic tiers and rare genetic traits.</p>
+            </div>
+            <div class="loop-step">
+                <div class="loop-num">3</div>
+                <h4>Siphon &amp; Ring</h4>
+                <p>Flip the <b>🍸 MARTINI</b> ceiling tube (or drag a crab into the glass), then slam the <b>Brass Bell</b> to sell at <b>1.35×</b>.</p>
+            </div>
+            <div class="loop-step">
+                <div class="loop-num">4</div>
+                <h4>Upgrade &amp; Carcinize</h4>
+                <p>Invest chips into <b>Upgrade Order 7-U</b>, play <b>Crab-Jack</b> for VIP Chips, and <b>Carcinize</b> at 100K for Golden Barnacles.</p>
+            </div>
+        </div>
+
+        <div class="guide-grid">
+            <div class="guide-card">
+                <h3>🎰 Breeding Slots &amp; Side INSERT</h3>
+                <p>Pull the right-side red-knob lever (click or physically drag it down) to breed from your two active Porthole parents. Have spare <b>🎟️ VIP Chips</b>? Click either vertical <b>INSERT</b> slot on the cabinet sides for a <b>High-Roller Super-Spin</b> guaranteeing a rare Mutation &amp; Element.</p>
+            </div>
+            <div class="guide-card">
+                <h3>📋 Heirloom Crab Ledger</h3>
+                <p>Click the gold <b>▶</b> tab on the left wall to slide open <b>The Crab Ledger</b>. Filter by Color, Mutation, or Element, sort by <b>Top $/s</b>, <b>Count</b>, or <b>Rarity</b>, click <b>A / B</b> on any row to assign parents, click <b>🍸</b> to siphon one straight to the Martini glass, or tap <b>✦ Spot Best</b>.</p>
+            </div>
+            <div class="guide-card">
+                <h3>🍸 Pneumatic Tubes &amp; Bar Cart</h3>
+                <p>Flip <b>🍸 MARTINI</b> to inflate the turquoise ceiling vacuum tube and automatically siphon your lowest-tier crabs into the crystal glass. Flip <b>🥂 FLUTE</b> to pour golden champagne bubbles and auto-drop bait. You can even <b>grab and swing both glasses</b> to slosh the liquid and ice cubes!</p>
+            </div>
+            <div class="guide-card">
+                <h3>🦪 Pearl Clam, Feeding &amp; Jazz Combos</h3>
+                <p>Click open tank water to drop reef bait—fed crabs hold glowing golden pearls and breed on contact. Click crabs to pet them rapidly for ascending <b>Jazz Combos (🎷 ×8)</b> that charge <b>Happy Hour (2× income)</b>. Watch the bottom-left seabed for the glowing <b>Giant Pearl Clam</b> for bonus Credits &amp; a free VIP Chip!</p>
+            </div>
+            <div class="guide-card">
+                <h3>🃏 Dealer Barnaby &amp; Velvet Cocktails</h3>
+                <p>Click <b>Barnaby's medallion</b> (top-left) or the <b>CRT Tip Terminal</b> (bottom-left) to visit <b>Crab-Jack (21)</b>. Natural 21 pays <b>2.5×</b> and win streaks stack! Spend VIP Chips at the <b>Velvet Bar</b> for timed tank-wide cocktail buffs.</p>
+            </div>
+            <div class="guide-card">
+                <h3>📈 CRAB-TV Exchange &amp; Prestige</h3>
+                <p>Pull the right-wall <b>◀</b> tab to monitor live <b>CRAB-TV</b> price swings and mini sparklines across all 15 tiers—from Red up to Rainbow &amp; Cosmic. At <b>100,000 Credits</b>, open <b>Requisition Form 5-B</b> to <b>Carcinize</b> for permanent <b>Golden Barnacle</b> multipliers (and unlock <b>Abyssal Dive</b> after 3 prestiges).</p>
+            </div>
+        </div>
+
+        <div class="controls-strip">
+            <span class="ctrl-chip"><span class="kbd">Space</span> Pull Breeding Lever</span>
+            <span class="ctrl-chip"><span class="kbd">Drag Crab</span> Porthole A/B · Martini · Pair</span>
+            <span class="ctrl-chip"><span class="kbd">Drag Drink</span> Slosh Martini / Flute</span>
+            <span class="ctrl-chip"><span class="kbd">Scroll</span> Zoom Stage</span>
+            <span class="ctrl-chip"><span class="kbd">0</span> Reset Zoom</span>
+        </div>
+
+        <div class="guide-footer">
+            <span class="barnaby-quote">“Shaken, not pinched—may your reels roll Royal, boss.” — Barnaby</span>
+            <button class="action-btn" onclick="window.location.href='index.html'">🎰 Enter the Casino</button>
+        </div>
+    </main>
 </body>
 </html>
